@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great Learning — Homepage Program Search · Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   Tokens
+================================================================ */
+:root{
+  --blue:#2B6CF6; --blue-deep:#1E56D6; --blue-50:#EEF3FE; --blue-100:#DCE7FD; --blue-border:#C7D9FC;
+  --ink:#1E2432; --body:#5B6270; --meta:#667085; --faint:#98A2B3;
+  --line:#E6E9F0; --line-strong:#D5DAE3;
+  --bg:#FFFFFF; --soft:#F7F9FC; --field:#F2F4F7;
+  --navy:#101828;
+  --amber-bg:#FFF6E6; --amber-line:#F2DCAE; --amber-ink:#7A4D00;
+  --pop-bg:#FEF0C7; --pop-ink:#93370D;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --disp:'Poppins',var(--sans);
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --sh-sm:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --sh-md:0 4px 10px rgba(16,24,40,.08),0 2px 4px rgba(16,24,40,.05);
+  --sh-lg:0 14px 40px rgba(16,24,40,.16),0 4px 12px rgba(16,24,40,.08);
+  --sh-xl:0 24px 70px rgba(10,16,32,.26),0 8px 22px rgba(10,16,32,.12);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --ease:cubic-bezier(.22,.85,.3,1);
+  /* z-scale: page < sticky-nav < page-dim < hero-field-lift < panel < sheet < chat < toast */
+  --z-nav:30; --z-dim:25; --z-lift:28; --z-panel:50; --z-sheet:55; --z-chat:60; --z-toast:70;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+img,svg{display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+::selection{background:var(--blue-100)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ================================================================
+   Stage / device frame (demo viewport simulation)
+================================================================ */
+#stage{position:fixed;inset:0 0 38px 0;display:flex;justify-content:center;align-items:stretch;background:#fff;transition:background .3s var(--ease)}
+body.vp-mobile #stage{background:radial-gradient(1100px 720px at 50% -8%,#20304F 0%,#0C1120 62%);align-items:center;padding:26px 16px 30px}
+#device{position:relative;width:100%;height:100%;transition:none}
+body.vp-mobile #device{width:390px;max-width:100%;height:min(818px,100%);flex:none;border-radius:47px;border:11px solid #0A0E16;box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 0 1.5px #33405E,0 2px 0 1.5px #1A2338 inset;background:#000}
+#screen{position:relative;width:100%;height:100%;background:#fff;overflow:hidden;container-type:inline-size;container-name:screen}
+body.vp-mobile #screen{border-radius:36px}
+#scroller{height:100%;overflow-y:auto;overflow-x:hidden}
+/* fake iOS status bar — mobile frame only */
+#statusbar{display:none;position:absolute;top:0;left:0;right:0;height:30px;z-index:58;align-items:center;justify-content:space-between;padding:0 26px;background:#fff;font:600 12.5px/1 var(--sans);color:#0B1220;pointer-events:none}
+#statusbar .sb-pill{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:106px;height:19px;border-radius:11px;background:#0A0E16}
+#statusbar .sb-right{display:flex;align-items:center;gap:5px}
+
+/* ================================================================
+   Nav
+================================================================ */
+.nav{position:sticky;top:0;z-index:var(--z-nav);background:#fff;border-bottom:1px solid transparent;transition:box-shadow .2s var(--ease),border-color .2s var(--ease)}
+.nav.scrolled{box-shadow:0 2px 14px rgba(16,24,40,.08);border-color:var(--line)}
+.nav-inner{display:flex;align-items:center;gap:18px;height:64px;padding:0 28px;max-width:1520px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.brand-word{font:700 15px/1.04 var(--disp);color:var(--blue);letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px/1 var(--sans);border-radius:var(--r-sm);padding:0 16px;height:40px;transition:background .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease),transform .16s var(--ease);white-space:nowrap}
+.btn-solid{background:var(--blue);color:#fff}
+.btn-solid:hover{background:var(--blue-deep)}
+.btn-solid:active{transform:translateY(1px)}
+.btn-ghost{background:var(--field);color:var(--blue);font-weight:600;letter-spacing:.06em}
+.btn-ghost:hover{background:#E7EBF2}
+.btn-cta{font:600 13.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;height:52px;padding:0 26px;border-radius:10px;background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(43,108,246,.28);display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.btn-cta:hover{background:var(--blue-deep);box-shadow:0 10px 24px rgba(43,108,246,.34)}
+.btn-cta:active{transform:translateY(1px)}
+.nav-links{display:flex;align-items:center;gap:26px;margin-left:auto}
+.nav-link{font:500 14.5px/1 var(--sans);color:var(--ink);padding:6px 2px;border-radius:4px;transition:color .14s;white-space:nowrap}
+.nav-link:hover{color:var(--blue)}
+.nav-more{position:relative}
+.nav-more>button{display:inline-flex;align-items:center;gap:5px;font:500 14.5px/1 var(--sans);color:var(--ink);padding:6px 2px}
+.nav-more>button:hover{color:var(--blue)}
+.nav-more .chev{transition:transform .18s var(--ease)}
+.nav-more.open .chev{transform:rotate(180deg)}
+.more-menu{position:absolute;top:calc(100% + 12px);right:-8px;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:6px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease)}
+.nav-more.open .more-menu{opacity:1;transform:none;pointer-events:auto}
+.more-menu a{display:block;padding:9px 12px;border-radius:8px;font:500 14px/1.2 var(--sans);color:var(--ink)}
+.more-menu a:hover{background:var(--soft);color:var(--blue)}
+.more-menu .mi-tag{display:inline-block;margin-left:8px;font:600 10px/1 var(--sans);letter-spacing:.08em;color:var(--meta);background:var(--field);padding:3px 6px;border-radius:5px;vertical-align:1px}
+
+/* mobile-only nav controls */
+.m-only{display:none}
+.m-programs{height:38px;padding:0 14px;border-radius:9px;font-size:14px}
+.m-iconbtn{width:40px;height:40px;align-items:center;justify-content:center;border-radius:9px;color:var(--ink);transition:background .15s}
+.m-iconbtn:hover{background:var(--field)}
+.m-burger{flex-direction:column}
+.m-burger span{display:block;width:19px;height:2.2px;border-radius:2px;background:var(--ink);margin:2.1px 0}
+
+/* ================================================================
+   Nav search field — quiet, outlined (vs. the solid CTA)
+================================================================ */
+.gl-search{position:relative;display:flex;align-items:center;gap:9px;width:260px;height:42px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:10px;background:#fff;cursor:text;transition:width .24s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);flex:none}
+.gl-search:hover{border-color:#B9C2D0}
+body.overlay-open .gl-search.src-active,.gl-search:focus-within{width:440px;border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,108,246,.13)}
+.gl-search .s-icon{color:var(--meta);flex:none}
+.gl-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:500 14px/1 var(--sans);color:var(--ink);position:relative;z-index:2}
+.gl-search .slash{flex:none;font:600 11px/1 var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:var(--soft)}
+.gl-search:focus-within .slash{display:none}
+.gl-clear{display:none;flex:none;width:22px;height:22px;border-radius:50%;color:var(--meta);align-items:center;justify-content:center}
+.gl-clear:hover{background:var(--field);color:var(--ink)}
+.gl-search.has-value .gl-clear{display:flex}
+.gl-search.has-value .slash{display:none}
+/* rotating placeholder */
+.ph{position:absolute;left:33px;right:34px;top:50%;transform:translateY(-50%);pointer-events:none;overflow:hidden;z-index:1}
+.ph-text{display:block;font:500 14px/1.3 var(--sans);color:var(--meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .18s ease,transform .18s var(--ease)}
+.ph-text.out{opacity:0;transform:translateY(-9px)}
+.ph-text.in{opacity:0;transform:translateY(9px);transition:none}
+.gl-search.has-value .ph,.hero-search.has-value .ph{display:none}
+
+/* ================================================================
+   Hero
+================================================================ */
+.hero{position:relative;background:#fff}
+.hero-inner{display:grid;grid-template-columns:minmax(430px,560px) minmax(400px,1fr);gap:56px;align-items:center;max-width:1520px;margin:0 auto;padding:58px 28px 30px 64px}
+.hero h1{font:700 54px/1.16 var(--disp);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.hero-sub{margin-top:20px;font:400 19px/1.6 var(--sans);color:var(--body);max-width:46ch}
+.hero-cta-row{margin-top:30px;display:flex;align-items:center;gap:16px}
+.hero-visual{position:relative;height:490px;border-radius:18px;background:
+  radial-gradient(90% 110% at 82% 8%,#8FB4FF 0%,rgba(143,180,255,0) 52%),
+  radial-gradient(70% 90% at 12% 92%,#12234B 0%,rgba(18,35,75,0) 58%),
+  linear-gradient(142deg,#1B3B8F 0%,#2B6CF6 46%,#7AA5FF 100%);
+  overflow:hidden;box-shadow:var(--sh-md)}
+.hero-visual::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(2.5px 2.5px at 18% 26%,rgba(255,255,255,.8) 45%,transparent 55%),
+  radial-gradient(2px 2px at 64% 64%,rgba(255,255,255,.65) 45%,transparent 55%),
+  radial-gradient(2px 2px at 84% 34%,rgba(255,255,255,.5) 45%,transparent 55%),
+  radial-gradient(2.5px 2.5px at 38% 82%,rgba(255,255,255,.55) 45%,transparent 55%)}
+.hv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(80% 80% at 60% 40%,#000 30%,transparent 100%)}
+.hv-chip{position:absolute;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);border-radius:11px;padding:9px 13px;font:600 12.5px/1 var(--sans);color:var(--ink);box-shadow:0 8px 24px rgba(9,20,45,.28);backdrop-filter:blur(3px)}
+.hv-chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.hv-chip small{display:block;font:500 10.5px/1.2 var(--sans);color:var(--meta);margin-top:3px}
+.hv-caption{position:absolute;left:22px;bottom:20px;color:#fff}
+.hv-caption strong{font:600 15px/1.3 var(--disp)}
+.hv-caption span{display:block;font:400 12.5px/1.4 var(--sans);color:rgba(255,255,255,.75);margin-top:2px}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hv-chip.f1{animation:floaty 5.2s ease-in-out infinite}
+.hv-chip.f2{animation:floaty 6.1s .8s ease-in-out infinite}
+.hv-chip.f3{animation:floaty 5.6s 1.6s ease-in-out infinite}
+.hero-arrow{position:absolute;top:46%;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-md);z-index:2;transition:transform .15s var(--ease),background .15s}
+.hero-arrow:hover{background:#000;transform:scale(1.05)}
+.hero-arrow.prev{left:18px}.hero-arrow.next{right:18px}
+.hero-dots{display:flex;justify-content:center;gap:7px;padding:26px 0 8px}
+.hero-dots i{width:8px;height:8px;border-radius:5px;background:#C3C9D4;transition:all .25s var(--ease);cursor:pointer}
+.hero-dots i.on{width:26px;background:var(--navy)}
+
+/* hero search band (entry-placement variant) */
+.hero-search-slot{display:none;margin-top:28px;position:relative}
+body.entry-hero .hero-search-slot{display:block}
+body.entry-hero .gl-search.in-nav{display:none}
+body.entry-hero .m-searchbtn{display:none!important}
+body.overlay-open .hero-search-slot{z-index:var(--z-lift)}
+.hero-search{position:relative;display:flex;align-items:center;gap:12px;width:100%;max-width:560px;height:58px;padding:0 10px 0 20px;background:#fff;border:1.5px solid var(--line-strong);border-radius:14px;cursor:text;box-shadow:var(--sh-md);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.hero-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,108,246,.13),var(--sh-md)}
+.hero-search .s-icon{color:var(--meta)}
+.hero-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 16px/1 var(--sans);position:relative;z-index:2}
+.hero-search .ph{left:52px;right:120px}
+.hero-search .ph-text{font-size:16px}
+.hs-go{flex:none;height:42px;padding:0 20px;border-radius:10px;background:var(--blue);color:#fff;font:600 13px/1 var(--sans);letter-spacing:.1em}
+.hs-go:hover{background:var(--blue-deep)}
+
+/* ================================================================
+   Trust strip · domain section · footer
+================================================================ */
+.trust{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 34px;padding:18px 28px 8px;color:var(--meta);font:500 13px/1 var(--sans)}
+.trust b{color:var(--ink);font-weight:600}
+.trust .star{color:#F5B722}
+.domains{max-width:1520px;margin:0 auto;padding:64px 64px 78px}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.22em;color:#6D3EF2}
+.domains h2{margin-top:12px;font:700 36px/1.25 var(--disp);letter-spacing:-.01em;max-width:22ch;text-wrap:balance}
+.domains .sect-sub{margin-top:10px;color:var(--body);font-size:15.5px;max-width:60ch}
+.dom-grid{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:20px}
+.dom-card{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff;text-align:left;transition:box-shadow .18s var(--ease),transform .18s var(--ease),border-color .18s}
+.dom-card:hover{box-shadow:var(--sh-lg);transform:translateY(-2px);border-color:var(--line-strong)}
+.dom-thumb{position:relative;height:118px;display:flex;align-items:flex-end;padding:12px}
+.dom-thumb .glyph{position:absolute;right:10px;top:-16px;font:700 110px/1 var(--disp);color:rgba(255,255,255,.14);letter-spacing:-.04em;user-select:none}
+.dom-thumb .cnt{background:rgba(255,255,255,.92);border-radius:7px;padding:5px 9px;font:600 11.5px/1 var(--sans);color:var(--ink)}
+.dom-body{padding:15px 16px 17px}
+.dom-body h3{font:600 16.5px/1.35 var(--disp);color:var(--ink)}
+.dom-body .go{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font:600 13.5px/1 var(--sans);color:var(--blue)}
+.site-foot{background:var(--navy);color:#98A2B3;margin-top:20px}
+.sf-inner{max-width:1520px;margin:0 auto;padding:30px 64px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.sf-inner .brand-word{color:#fff}
+.sf-note{font:400 12.5px/1.55 var(--sans);max-width:64ch}
+.sf-links{margin-left:auto;display:flex;gap:22px;font:500 13px/1 var(--sans)}
+.sf-links a:hover{color:#fff}
+
+/* ================================================================
+   Overlay: dim + panel (desktop) — absolutely positioned: zero layout shift
+================================================================ */
+#dim{position:absolute;inset:0;z-index:var(--z-dim);background:rgba(13,20,36,.44);opacity:0;pointer-events:none;transition:opacity .18s var(--ease)}
+body.overlay-open #dim{opacity:1;pointer-events:auto}
+#panel{position:absolute;z-index:var(--z-panel);width:720px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-xl);border:1px solid var(--line);display:none;flex-direction:column;overflow:hidden}
+#panel.show{display:flex;animation:panelin .2s var(--ease)}
+#panel.show.instant{animation:none}
+@keyframes panelin{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.ov-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.ov-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);background:var(--soft);padding:10px 18px;min-height:44px}
+.ov-foot:empty{display:none}
+.foot-keys{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);color:var(--meta)}
+.foot-keys kbd{font:600 10.5px/1 var(--mono);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:3px 5px;background:#fff;color:var(--body)}
+.see-all{font:600 13px/1.2 var(--sans);color:var(--blue);display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;text-align:right}
+.see-all:hover{background:var(--blue-50)}
+.see-all.pulse{animation:hintpulse 1.6s var(--ease) 2}
+@keyframes hintpulse{0%,100%{background:transparent}35%{background:var(--blue-50);box-shadow:0 0 0 4px rgba(43,108,246,.10)}}
+.explore-domain{font:600 13.5px/1.2 var(--sans);color:var(--blue);display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:8px}
+.explore-domain:hover{background:var(--blue-50)}
+.foot-label{font:500 12.5px/1.4 var(--sans);color:var(--meta)}
+
+/* ================================================================
+   State: trending
+================================================================ */
+.ov-pad{padding:20px 22px}
+.ov-label{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--sans);letter-spacing:.14em;color:var(--meta);text-transform:uppercase}
+.ov-label .tr-ic{color:var(--blue)}
+.ov-sec{padding:16px 22px 0}
+.rec-list{margin:5px -13px 0}
+.keep-list{margin:7px -12px 0}
+.ov-hintline.in-sec{margin:16px 22px 0;padding:14px 0 18px;border-top:1px dashed var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border:1px solid var(--line-strong);border-radius:19px;background:#fff;font:500 13.5px/1 var(--sans);color:#344054;transition:border-color .14s,background .14s,color .14s,transform .14s var(--ease)}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-50)}
+.chip:active{transform:scale(.97)}
+.chip .c-ic{color:var(--faint);transition:color .14s}
+.chip:hover .c-ic{color:var(--blue)}
+.chip[data-opt].kb-active{border-color:var(--blue);background:var(--blue-50);color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,246,.12)}
+.ov-hintline{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font:400 13px/1.5 var(--sans);color:var(--meta)}
+
+/* ================================================================
+   State: typeahead — suggestions first, then Related Programs
+================================================================ */
+.sug-list{padding:8px 8px 2px}
+.sug-row{display:flex;align-items:center;gap:13px;width:100%;padding:9px 13px;border-radius:9px;text-align:left;font:500 14.5px/1.35 var(--sans);color:#344054;transition:background .12s}
+.sug-row:hover,.sug-row.kb-active{background:var(--blue-50)}
+.sug-row .s-ic{color:#98A2B3;flex:none}
+.sug-row b{font-weight:600;color:var(--ink)}
+.sec-head{margin:14px 20px 0;padding-bottom:10px;border-bottom:1px solid var(--line);font:600 16.5px/1.3 var(--disp);color:var(--ink)}
+.rel-list{padding:8px 8px 0}
+.u-thumb{position:relative;flex:none;width:56px;height:44px;border-radius:8px;overflow:hidden;border:1px solid rgba(16,24,40,.08)}
+.u-thumb svg{width:100%;height:100%;display:block}
+.u-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ta-title{display:block;font:600 14.5px/1.4 var(--sans);color:var(--ink)}
+.ta-sub{display:block;margin-top:2px;font:400 13px/1.35 var(--sans);color:var(--meta)}
+.view-all{display:inline-flex;align-items:center;gap:9px;margin:12px 20px 18px;padding:0 18px;height:46px;border:1.5px solid var(--line-strong);border-radius:10px;font:600 14px/1 var(--sans);color:var(--blue);transition:border-color .14s,background .14s}
+.view-all:hover,.view-all.kb-active{border-color:var(--blue);background:var(--blue-50)}
+.view-all.pulse{animation:hintpulse 1.6s var(--ease) 2}
+.ta-list{padding:8px}
+.ta-row{display:flex;align-items:center;gap:13px;width:100%;padding:10px 12px;border-radius:var(--r-md);text-align:left;transition:background .12s}
+.ta-row:hover,.ta-row.kb-active{background:var(--blue-50)}
+.ta-row.kb-active{box-shadow:inset 0 0 0 1.5px var(--blue-border)}
+.u-tile{flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 var(--disp);letter-spacing:.02em;border:1px solid rgba(16,24,40,.08)}
+.ta-txt{flex:1;min-width:0}
+.ta-uni{font:700 13.5px/1.25 var(--sans);color:var(--ink);display:flex;align-items:center;gap:8px}
+.ta-prog{display:block;margin-top:2px;font:500 14px/1.35 var(--sans);color:#384250;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta-meta{display:block;margin-top:3px;font:400 12.5px/1.2 var(--sans);color:var(--meta)}
+.ta-meta b{font-weight:600;color:#4A5468}
+.ta-row mark,.pcard mark{background:rgba(43,108,246,.16);color:inherit;border-radius:3px;padding:0 1px}
+.ta-enter{flex:none;opacity:0;color:var(--blue);transition:opacity .12s}
+.ta-row:hover .ta-enter,.ta-row.kb-active .ta-enter{opacity:1}
+.badge-pop{flex:none;font:700 9.5px/1 var(--sans);letter-spacing:.09em;color:var(--pop-ink);background:var(--pop-bg);border-radius:6px;padding:4px 6px}
+/* login shortcut row */
+.login-row{display:flex;align-items:center;gap:13px;margin:8px;padding:12px 14px;border-radius:var(--r-md);background:var(--blue-50);border:1px solid var(--blue-border);text-align:left;width:calc(100% - 16px);transition:background .14s}
+.login-row:hover,.login-row.kb-active{background:var(--blue-100)}
+.login-row .u-tile{background:var(--blue);color:#fff;border:0}
+.login-t{display:block;font:700 14px/1.3 var(--sans);color:var(--ink)}
+.login-s{display:block;margin-top:2px;font:400 13px/1.4 var(--sans);color:var(--body)}
+.login-row .ta-enter{opacity:1;color:var(--blue)}
+
+/* ================================================================
+   State: popular (typeahead-empty) + results grid cards
+================================================================ */
+.pop-head{padding:18px 22px 4px}
+.pop-head h3{font:600 16px/1.4 var(--disp);color:var(--ink)}
+.pop-head h3 q{quotes:"“" "”"}
+.pop-head p{margin-top:3px;font:400 13.5px/1.5 var(--sans);color:var(--body)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:12px;padding:14px 18px 18px}
+.pcard{position:relative;display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;background:#fff;text-align:left;transition:box-shadow .16s var(--ease),transform .16s var(--ease),border-color .16s}
+.pcard:hover{box-shadow:var(--sh-md);transform:translateY(-1px);border-color:var(--line-strong)}
+.pcard.kb-active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,246,.12)}
+.pc-top{display:flex;align-items:center;gap:10px}
+.pc-uni{font:700 13px/1.25 var(--sans);color:var(--ink);flex:1;min-width:0}
+.pc-uni small{display:block;font:500 11px/1.3 var(--sans);color:var(--meta);margin-top:1px}
+.pc-name{font:600 14.5px/1.4 var(--sans);color:#25324A;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.pc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font:500 12px/1.3 var(--sans);color:var(--meta)}
+.pc-meta .dm{color:var(--blue);background:var(--blue-50);border-radius:6px;padding:3px 7px;font-weight:600}
+.pc-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;margin-top:auto;border-radius:9px;background:var(--blue);color:#fff;font:600 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;transition:background .15s var(--ease),box-shadow .15s var(--ease)}
+.pcard:hover .pc-cta{background:var(--blue-deep);box-shadow:0 6px 14px rgba(43,108,246,.3)}
+
+/* ================================================================
+   State: results (filters + grid)
+================================================================ */
+.res-head{display:flex;align-items:baseline;gap:10px;padding:18px 22px 2px;flex-wrap:wrap}
+.res-head h3{font:600 16.5px/1.35 var(--disp)}
+.res-head h3 q{quotes:"“" "”"}
+.res-count{font:500 13px/1.2 var(--sans);color:var(--meta)}
+.relax-note{display:flex;align-items:flex-start;gap:10px;margin:12px 22px 0;padding:10px 14px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-ink);border-radius:10px;font:500 13px/1.45 var(--sans)}
+.relax-note svg{flex:none;margin-top:1px}
+.filters{display:flex;flex-direction:column;gap:9px;padding:14px 22px 4px}
+.f-row{display:flex;align-items:flex-start;gap:12px}
+.f-lab{flex:none;width:82px;padding-top:7px;font:700 10.5px/1.2 var(--sans);letter-spacing:.13em;color:var(--meta)}
+.f-chips{display:flex;flex-wrap:wrap;gap:7px}
+.fchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;font:500 12.5px/1 var(--sans);color:#344054;transition:all .13s var(--ease)}
+.fchip .fc-n{font-weight:400;color:var(--faint)}
+.fchip:hover{border-color:var(--blue);color:var(--blue)}
+.fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fchip[aria-pressed="true"] .fc-n{color:rgba(255,255,255,.75)}
+.fchip.zero{color:var(--faint);border-style:dashed}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:12px;padding:14px 18px 18px}
+
+/* ================================================================
+   State: no results
+================================================================ */
+.nores{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 30px 6px}
+.nores-ic{width:62px;height:62px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;color:var(--meta)}
+.nores h3{margin-top:16px;font:600 18px/1.4 var(--disp);color:var(--ink);max-width:30ch;overflow-wrap:anywhere}
+.nores h3 q{quotes:"“" "”"}
+.nores p{margin-top:6px;font:400 14px/1.6 var(--sans);color:var(--body);max-width:44ch}
+.nores .chips{justify-content:center;margin-top:16px}
+/* advisor / explore-more banner — shared by the panel no-match state and the redirect page */
+.adv-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 20px 20px;padding:16px 20px;background:var(--blue-50);border:1px solid var(--blue-border);border-radius:12px}
+.ab-txt{flex:1;min-width:230px}
+.ab-txt b{display:block;font:600 15px/1.35 var(--disp);color:var(--ink)}
+.ab-txt span{display:block;margin-top:3px;font:400 13px/1.5 var(--sans);color:var(--body)}
+.ab-cta{height:46px;padding:0 20px;font-size:12px;flex:none}
+
+/* ================================================================
+   Mobile full-screen sheet
+================================================================ */
+#sheet{position:absolute;inset:0;z-index:var(--z-sheet);background:#fff;display:none;flex-direction:column}
+#sheet.show{display:flex;animation:sheetin .24s var(--ease)}
+#sheet.show.instant{animation:none}
+@keyframes sheetin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sheet-head{flex:none;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+body.vp-mobile .sheet-head{padding-top:40px}
+.sheet-back{flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.sheet-back:hover{background:var(--field)}
+.sheet-field{flex:1;display:flex;align-items:center;gap:9px;height:44px;padding:0 6px 0 13px;background:var(--field);border-radius:12px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.sheet-field:focus-within{border-color:var(--blue);background:#fff}
+.sheet-field .s-icon{color:var(--meta);flex:none}
+.sheet-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 15px/1 var(--sans)}
+.sheet-field input::placeholder{color:var(--meta)}
+.sheet-field.has-value .gl-clear{display:flex}
+.sheet-go{flex:none;width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.sheet-go:hover{background:var(--blue-deep)}
+.sheet-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.sheet-body .ov-foot{border-top:1px solid var(--line);margin-top:6px}
+
+/* ================================================================
+   Chat bubble (never covered by search — PRD constraint) + toast
+================================================================ */
+#chatFab{position:absolute;right:22px;bottom:22px;z-index:var(--z-chat);width:56px;height:56px;border-radius:50%;background:linear-gradient(140deg,#3D7BFF,#1E56D6);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(30,86,214,.42);transition:transform .16s var(--ease)}
+#chatFab:hover{transform:scale(1.06)}
+#chatFab::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(61,123,255,.45);animation:fabpulse 2.6s ease-out infinite}
+@keyframes fabpulse{0%{transform:scale(.82);opacity:0}30%{opacity:1}100%{transform:scale(1.18);opacity:0}}
+#chatFab .fab-tip{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;font:500 12px/1.4 var(--sans);padding:8px 11px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+#chatFab:hover .fab-tip{opacity:1}
+#toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:var(--z-toast);display:flex;align-items:center;gap:10px;max-width:min(620px,86%);background:var(--navy);color:#fff;border-radius:11px;padding:12px 17px;font:500 13.5px/1.45 var(--sans);box-shadow:var(--sh-xl);opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .t-arrow{color:#7AA7FF;flex:none}
+#toast b{font-weight:600}
+
+/* ================================================================
+   Redirect-mode fake domain page
+================================================================ */
+#redirectPage{display:none}
+body.redirected #redirectPage{display:block}
+body.redirected #page{display:none}
+.rp-banner{display:flex;gap:12px;align-items:flex-start;background:var(--amber-bg);border-bottom:1px solid var(--amber-line);color:var(--amber-ink);padding:13px 28px;font:500 13px/1.55 var(--sans)}
+.rp-banner svg{flex:none;margin-top:2px}
+.rp-inner{max-width:1180px;margin:0 auto;padding:34px 28px 60px}
+.rp-crumb{font:500 12.5px/1 var(--sans);color:var(--meta)}
+.rp-crumb b{color:var(--ink);font-weight:600}
+.rp-inner h1{margin-top:14px;font:700 34px/1.25 var(--disp);letter-spacing:-.01em}
+.rp-sub{margin-top:8px;color:var(--body);font-size:15px}
+.rp-back{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font:600 13.5px/1 var(--sans);color:var(--blue);padding:9px 13px;border:1.5px solid var(--blue-border);border-radius:9px}
+.rp-back:hover{background:var(--blue-50)}
+.rp-grid{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.rp-sec{margin:34px 0 0;font:600 21px/1.3 var(--disp);color:var(--ink)}
+.rp-sec + .rp-grid{margin-top:16px}
+.rp-inner .chips{margin-top:18px;justify-content:flex-start}
+.rp-inner .adv-banner{margin:34px 0 0;padding:20px 24px}
+
+/* ================================================================
+   Demo drawer (bottom-left, real viewport)
+================================================================ */
+#drawer{position:fixed;left:14px;bottom:50px;z-index:80;width:312px;font-family:var(--sans)}
+#drawer .dr-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);overflow:hidden}
+#drawer.min .dr-card{display:none}
+.dr-pill{display:none;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:20px;background:var(--navy);color:#fff;font:600 13px/1 var(--sans);box-shadow:var(--sh-lg)}
+#drawer.min .dr-pill{display:inline-flex}
+.dr-head{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.dr-head b{font:700 13px/1.2 var(--sans)}
+.dr-head span{font:500 11px/1.2 var(--sans);color:var(--meta)}
+.dr-min{margin-left:auto;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--meta)}
+.dr-min:hover{background:var(--field);color:var(--ink)}
+.dr-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:13px;max-height:min(58vh,520px);overflow-y:auto}
+.dr-sec label{display:block;font:700 10.5px/1 var(--sans);letter-spacing:.12em;color:var(--meta);margin-bottom:7px}
+.seg{display:flex;background:var(--field);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;height:30px;border-radius:7px;font:600 12px/1 var(--sans);color:var(--body);transition:all .14s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--sh-sm)}
+.seg button[aria-pressed="true"].rec{color:var(--blue)}
+.seg .rec-star{color:#F5B722;margin-left:3px}
+.dr-note{font:400 10.5px/1.5 var(--sans);color:var(--faint);margin-top:6px}
+.jumps{display:flex;flex-direction:column;gap:5px}
+.jump{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:left;transition:all .13s}
+.jump:hover{border-color:var(--blue);background:var(--blue-50)}
+.jump .jn{flex:none;width:20px;height:20px;border-radius:6px;background:var(--field);color:var(--body);font:700 11px/1 var(--mono);display:flex;align-items:center;justify-content:center}
+.jump:hover .jn{background:var(--blue);color:#fff}
+.jump .jt{font:600 12px/1.25 var(--sans);color:var(--ink)}
+.jump .jt small{display:block;font:400 10.5px/1.3 var(--sans);color:var(--meta);margin-top:1px}
+.dr-wipe{width:100%;height:34px;border:1px solid var(--line-strong);border-radius:9px;font:600 12px/1 var(--sans);color:var(--body);transition:all .13s}
+.dr-wipe:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-50)}
+
+/* ================================================================
+   Event log (bottom edge, terminal-styled, real viewport)
+================================================================ */
+#elog{position:fixed;left:0;right:0;bottom:0;z-index:75;font-family:var(--mono)}
+.el-head{display:flex;align-items:center;gap:11px;height:38px;padding:0 16px;background:#0B111F;border-top:1px solid #1E293F;color:#8DA2C0;cursor:pointer;user-select:none}
+.el-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px rgba(34,197,94,.8);flex:none}
+.el-dot.flash{animation:eflash .5s ease}
+@keyframes eflash{0%{transform:scale(2.1)}100%{transform:scale(1)}}
+.el-title{font:600 10.5px/1 var(--mono);letter-spacing:.16em}
+.el-count{font:600 10px/1 var(--mono);background:#182238;color:#9DB4DC;border-radius:9px;padding:4px 8px}
+.el-last{font:500 11px/1 var(--mono);color:#5A7BB8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:right}
+.el-last b{color:#8FD0FF;font-weight:600}
+.el-actions{display:flex;align-items:center;gap:6px}
+.el-btn{font:600 10px/1 var(--mono);letter-spacing:.08em;color:#8DA2C0;border:1px solid #24304C;border-radius:6px;padding:5px 9px;transition:all .13s}
+.el-btn:hover{color:#fff;border-color:#3D4E75}
+.el-chev{color:#5A6B8C;transition:transform .2s var(--ease)}
+#elog.open .el-chev{transform:rotate(180deg)}
+.el-body{height:0;overflow:hidden;background:#070C16;transition:height .22s var(--ease)}
+#elog.open .el-body{height:248px}
+.el-scroll{height:100%;overflow-y:auto;padding:8px 0}
+.el-row{display:flex;gap:12px;padding:3.5px 16px;font:400 11.5px/1.5 var(--mono);border-left:2px solid transparent}
+.el-row.new{animation:rowin .45s ease}
+@keyframes rowin{0%{background:#12203A}100%{background:transparent}}
+.el-t{color:#4E5F80;flex:none}
+.el-n{flex:none;width:196px;font-weight:600}
+.el-p{color:#93A5C6;word-break:break-all;white-space:pre-wrap}
+.el-n.c-open{color:#7AA7FF}.el-n.c-click{color:#6EE7A0}.el-n.c-type{color:#C6B5FF}.el-n.c-warn{color:#FFC868}.el-n.c-sub{color:#8FD0FF}.el-n.c-imp{color:#5E86C8}
+.el-empty{padding:16px;color:#3E4E6E;font:400 11.5px/1.6 var(--mono)}
+
+/* ================================================================
+   Container queries: narrow-desktop nav, then mobile layout
+================================================================ */
+@container screen (max-width: 1219px){
+  .nav-link{display:none}
+}
+@container screen (max-width: 719px){
+  #statusbar{display:flex}
+  #scroller{padding-top:30px}
+  .nav{top:30px}
+  .nav-inner{height:58px;padding:0 14px;gap:10px}
+  .brand-word{font-size:13px}
+  .brand svg{width:28px;height:28px}
+  .nav-links,.nav-more,.btn-login,.nav-explore,.gl-search.in-nav{display:none}
+  .m-only{display:flex}
+  .m-programs{margin-left:auto}
+  .hero{background:linear-gradient(168deg,#0D1626 0%,#13223E 55%,#1B3B7A 100%)}
+  .hero-inner{grid-template-columns:1fr;gap:0;padding:34px 22px 8px;text-align:center}
+  .hero h1{font-size:33px;line-height:1.22;color:#fff}
+  .hero-sub{margin:14px auto 0;font-size:15.5px;color:#C9D2E4;max-width:34ch}
+  .hero-visual,.hero-arrow{display:none}
+  .hero-cta-row{margin-top:24px}
+  .hero-cta-row .btn-cta{width:100%;justify-content:center;height:54px;border-radius:12px}
+  .hero-dots{padding:20px 0 24px}
+  .hero-dots i{background:#3A4A64}
+  .hero-dots i.on{background:#E7ECF6}
+  .hero-search-slot{margin-top:24px}
+  .hero-search{height:52px;max-width:none;border:0;box-shadow:0 10px 30px rgba(4,10,26,.45)}
+  .hero-search .ph{right:104px}
+  .hero-search .ph-text{font-size:14.5px}
+  .hs-go{height:38px;padding:0 15px;font-size:12px}
+  .trust{padding:16px 12px 4px;gap:8px 18px;font-size:12px}
+  .domains{padding:44px 22px 54px;text-align:center}
+  .domains h2{font-size:26px;margin-left:auto;margin-right:auto}
+  .domains .sect-sub{margin-left:auto;margin-right:auto}
+  .dom-grid{text-align:left}
+  .sf-inner{padding:26px 22px;flex-direction:column;align-items:flex-start}
+  .sf-links{margin-left:0}
+  #chatFab{right:16px;bottom:16px;width:52px;height:52px}
+  #toast{bottom:84px;max-width:92%}
+  .res-head{padding:16px 16px 2px}
+  .filters{padding:12px 16px 4px}
+  .f-row{flex-direction:column;gap:6px}
+  .f-lab{width:auto;padding-top:0}
+  .card-grid,.res-grid{padding:12px 14px 16px}
+  .relax-note{margin:10px 16px 0}
+  .pop-head{padding:16px 16px 4px}
+  .ov-pad{padding:18px 16px}
+  .rp-banner{padding:12px 16px}
+  .rp-inner{padding:26px 16px 44px}
+  .rp-inner h1{font-size:25px}
+}
+
+/* ================================================================
+   Real-viewport fallbacks + reduced motion
+================================================================ */
+@media (max-width:560px){
+  #drawer{width:calc(100vw - 28px)}
+  body:not(.vp-mobile) #stage{bottom:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  #chatFab::before{display:none}
+  .hv-chip.f1,.hv-chip.f2,.hv-chip.f3{animation:none}
+}
+</style>
+</head>
+<body class="vp-desktop entry-nav">
+<div id="stage">
+ <div id="device">
+  <div id="screen">
+
+   <!-- fake status bar (mobile frame illusion) -->
+   <div id="statusbar" aria-hidden="true">
+     <span>9:41</span>
+     <span class="sb-pill"></span>
+     <span class="sb-right">
+       <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+       <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="19.4" height="10.4" rx="3" stroke="currentColor" opacity=".4" stroke-width="1"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.6" fill="currentColor"/><path d="M22.6 4v4c1-.35 1.4-1.1 1.4-2s-.4-1.65-1.4-2z" fill="currentColor" opacity=".4"/></svg>
+     </span>
+   </div>
+
+   <div id="scroller">
+    <!-- ===================== NAV ===================== -->
+    <header class="nav" id="siteNav">
+      <div class="nav-inner">
+        <a class="brand" href="#" data-shell="Home">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M33.5 13.4A16 16 0 1 0 36 21.4H22.5" stroke="#2B6CF6" stroke-width="6.4" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-word">Great<br>Learning</span>
+        </a>
+
+        <button class="btn btn-solid nav-explore" data-shell="Explore Programs">
+          Explore Programs
+          <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <!-- primary search placement: quiet outlined field right after the CTA -->
+        <div class="gl-search in-nav" id="navSearch" data-source="nav">
+          <svg class="s-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="navInput" type="text" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="optList" aria-autocomplete="list" aria-label="Search programs, universities and skills" autocomplete="off" autocorrect="off" spellcheck="false">
+          <span class="ph" aria-hidden="true"><span class="ph-text"></span></span>
+          <button class="gl-clear" data-clear tabindex="-1" aria-label="Clear search">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <kbd class="slash" aria-hidden="true">/</kbd>
+        </div>
+
+        <div class="nav-links">
+          <a class="nav-link" href="#" data-shell="Career Support">Career Support</a>
+          <a class="nav-link" href="#" data-shell="Success Stories">Success Stories</a>
+          <a class="nav-link" href="#" data-shell="Enterprise">Enterprise</a>
+          <div class="nav-more" id="navMore">
+            <button aria-expanded="false" aria-haspopup="true">More
+              <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="more-menu" role="menu">
+              <a href="#" role="menuitem" data-shell="For Recruiters">For Recruiters<span class="mi-tag">MOVED</span></a>
+              <a href="#" role="menuitem" data-shell="Great Learning Academy">GL Academy</a>
+              <a href="#" role="menuitem" data-shell="Careers">Careers at GL</a>
+              <a href="#" role="menuitem" data-shell="Blog">Blog</a>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-login" data-shell="Login">LOGIN</button>
+        </div>
+
+        <!-- mobile controls: Programs · search icon · hamburger -->
+        <button class="btn btn-solid m-only m-programs" data-shell="Programs">
+          Programs
+          <svg width="11" height="7" viewBox="0 0 11 7" fill="none"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="m-iconbtn m-only m-searchbtn" id="mSearchBtn" aria-label="Search programs">
+          <svg width="19" height="19" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button class="m-iconbtn m-only m-burger" data-shell="Menu" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== PAGE ===================== -->
+    <main id="page">
+      <section class="hero" aria-label="Hero">
+        <button class="hero-arrow prev" data-carousel="-1" aria-label="Previous slide">
+          <svg width="16" height="14" viewBox="0 0 16 14" fill="none"><path d="M7 1L1 7l6 6M1 7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="hero-arrow next" data-carousel="1" aria-label="Next slide">
+          <svg width="16" height="14" viewBox="0 0 16 14" fill="none"><path d="M9 1l6 6-6 6M15 7H1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1>Learn AI.<br>Lead Innovation.</h1>
+            <p class="hero-sub">Whether you are a young professional or an experienced leader, we have the right program for you.</p>
+            <!-- entry-placement variant: hero search band (hidden in nav mode) -->
+            <div class="hero-search-slot">
+              <div class="hero-search" id="heroSearch" data-source="hero">
+                <svg class="s-icon" width="19" height="19" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <input id="heroInput" type="text" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="optList" aria-autocomplete="list" aria-label="Search programs, universities and skills" autocomplete="off" autocorrect="off" spellcheck="false">
+                <span class="ph" aria-hidden="true"><span class="ph-text"></span></span>
+                <button class="hs-go" data-go>SEARCH</button>
+              </div>
+            </div>
+            <div class="hero-cta-row">
+              <button class="btn-cta" data-shell="Discover AI Programs">
+                DISCOVER AI PROGRAMS
+                <svg width="15" height="12" viewBox="0 0 16 14" fill="none"><path d="M9 1l6 6-6 6M15 7H1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hv-grid"></div>
+            <div class="hv-chip f1" style="top:36px;left:30px"><span class="dot" style="background:#22C55E"></span><span>Agentic AI<small>Johns Hopkins · 16 weeks</small></span></div>
+            <div class="hv-chip f2" style="top:120px;right:34px"><span class="dot" style="background:#F5B722"></span><span>★ 4.8 learner rating<small>12,400+ reviews</small></span></div>
+            <div class="hv-chip f3" style="bottom:88px;right:60px"><span class="dot" style="background:#7AA5FF"></span><span>MIT · UT Austin · JHU<small>US university partners</small></span></div>
+            <div class="hv-caption"><strong>10M+ learners worldwide</strong><span>Programs built with the world’s best universities</span></div>
+          </div>
+        </div>
+        <div class="hero-dots" aria-hidden="true"><i data-dot="0"></i><i class="on" data-dot="1"></i><i data-dot="2"></i></div>
+      </section>
+
+      <div class="trust" aria-label="Ratings">
+        <span><span class="star">★</span> <b>4.6</b> Google</span>
+        <span><span class="star">★</span> <b>4.89</b> Course Report</span>
+        <span><b>Career Karma</b> Top Bootcamps 2026</span>
+        <span><b>10M+</b> learners across 170+ countries</span>
+      </div>
+
+      <!-- ===================== BELOW THE FOLD ===================== -->
+      <section class="domains" aria-label="Browse by domain">
+        <div class="eyebrow">FIND YOUR IDEAL</div>
+        <h2>Programs from the world’s best universities</h2>
+        <p class="sect-sub">Build career-defining skills with programs designed and taught by faculty from top-ranked US universities.</p>
+        <div class="dom-grid" id="domGrid"><!-- rendered from data --></div>
+      </section>
+
+      <footer class="site-foot">
+        <div class="sf-inner">
+          <a class="brand" href="#" data-shell="Home">
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M33.5 13.4A16 16 0 1 0 36 21.4H22.5" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/></svg>
+            <span class="brand-word">Great<br>Learning</span>
+          </a>
+          <p class="sf-note">© 2026 Great Learning. Interactive design prototype — search, results and analytics are simulated locally; no real navigation and no tracking. Campus photos via Unsplash (offline: illustrated fallbacks).</p>
+          <div class="sf-links">
+            <a href="#" data-shell="Privacy">Privacy</a>
+            <a href="#" data-shell="Terms">Terms</a>
+            <a href="#" data-shell="Contact">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- redirect-mode fake destination (the PRD's cautionary tale) -->
+    <div id="redirectPage"></div>
+   </div><!-- /scroller -->
+
+   <!-- ===================== SEARCH OVERLAY ===================== -->
+   <div id="dim"></div>
+   <section id="panel" aria-label="Program search"></section>
+   <section id="sheet" aria-label="Program search" role="dialog" aria-modal="true">
+     <div class="sheet-head">
+       <button class="sheet-back" id="sheetBack" aria-label="Close search">
+         <svg width="18" height="16" viewBox="0 0 16 14" fill="none"><path d="M7 1L1 7l6 6M1 7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+       </button>
+       <div class="sheet-field">
+         <svg class="s-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+         <input id="sheetInput" type="text" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="optList" aria-autocomplete="list" aria-label="Search programs, universities and skills" placeholder="Search programs, universities, skills…" autocomplete="off" autocorrect="off" spellcheck="false">
+         <button class="gl-clear" data-clear tabindex="-1" aria-label="Clear search">
+           <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+         </button>
+         <button class="sheet-go" data-go aria-label="Search">
+           <svg width="15" height="13" viewBox="0 0 16 14" fill="none"><path d="M9 1l6 6-6 6M15 7H1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+         </button>
+       </div>
+     </div>
+     <div class="sheet-body" id="sheetBody"></div>
+   </section>
+
+   <!-- AI chat entry — search must never occlude this (PRD §6) -->
+   <button id="chatFab" aria-label="AI advisor chat">
+     <svg width="25" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 6.6 3 11c0 2.5 1.3 4.7 3.4 6.1-.1 1-.5 2.1-1.4 3 1.8-.1 3.3-.7 4.4-1.4.8.2 1.7.3 2.6.3 5 0 9-3.6 9-8s-4-8-9-8z" fill="currentColor"/><circle cx="8.5" cy="11" r="1.15" fill="#2B6CF6"/><circle cx="12" cy="11" r="1.15" fill="#2B6CF6"/><circle cx="15.5" cy="11" r="1.15" fill="#2B6CF6"/></svg>
+     <span class="fab-tip">AI advisor — the overlay never covers this</span>
+   </button>
+
+   <div id="toast" role="status" aria-live="polite"></div>
+   <span class="sr-only" id="srStatus" aria-live="polite"></span>
+  </div><!-- /screen -->
+ </div><!-- /device -->
+</div><!-- /stage -->
+
+<!-- ===================== DEMO DRAWER ===================== -->
+<aside id="drawer" class="min" aria-label="Demo controls">
+  <button class="dr-pill" id="drawerPill">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v2.2M7 10.8V13M1 7h2.2M10.8 7H13M2.8 2.8l1.5 1.5M9.7 9.7l1.5 1.5M11.2 2.8L9.7 4.3M4.3 9.7l-1.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Demo controls
+  </button>
+  <div class="dr-card">
+    <div class="dr-head">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v2.2M7 10.8V13M1 7h2.2M10.8 7H13M2.8 2.8l1.5 1.5M9.7 9.7l1.5 1.5M11.2 2.8L9.7 4.3M4.3 9.7l-1.5 1.5" stroke="#2B6CF6" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div><b>Demo controls</b><br><span>for the design review</span></div>
+      <button class="dr-min" id="drawerMin" aria-label="Collapse demo controls">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dr-body">
+      <div class="dr-sec">
+        <label>VIEWPORT</label>
+        <div class="seg" id="segView">
+          <button data-view="desktop" aria-pressed="true">Desktop</button>
+          <button data-view="mobile" aria-pressed="false">Mobile 390</button>
+        </div>
+      </div>
+      <div class="dr-sec">
+        <label>RESULTS MODE</label>
+        <div class="seg" id="segResults">
+          <button data-results="inplace" aria-pressed="true" class="rec">In-place<span class="rec-star">★</span></button>
+          <button data-results="redirect" aria-pressed="false">Redirect</button>
+        </div>
+        <div class="dr-note">Redirect reproduces today’s domain-page handoff — watch the search context disappear.</div>
+      </div>
+      <div class="dr-sec">
+        <label>JUMP TO STATE</label>
+        <div class="jumps">
+          <button class="jump" data-jump="1"><span class="jn">1</span><span class="jt">On open, before typing<small>recent searches · keep exploring · trending</small></span></button>
+          <button class="jump" data-jump="2"><span class="jn">2</span><span class="jt">Suggestions + Related Programs<small>types “jon hopkins agentic” (typo-tolerant)</small></span></button>
+          <button class="jump" data-jump="3"><span class="jn">3</span><span class="jt">No typeahead match<small>popular programs fallback</small></span></button>
+          <button class="jump" data-jump="4"><span class="jn">4</span><span class="jt">Results grid<small>submits “data science”</small></span></button>
+          <button class="jump" data-jump="5"><span class="jn">5</span><span class="jt">No results on submit<small>domain chips + advisor CTA</small></span></button>
+          <button class="jump" data-jump="6"><span class="jn">6</span><span class="jt">Login-intent query<small>types “olympus”</small></span></button>
+          <button class="jump" data-jump="7"><span class="jn">7</span><span class="jt">University query<small>submits “MIT” → MIT programs</small></span></button>
+        </div>
+      </div>
+      <div class="dr-sec">
+        <label>DEMO DATA</label>
+        <button class="dr-wipe" id="wipeHistory">Wipe search history</button>
+        <div class="dr-note">Clears “previously searched” and “keep exploring” — the panel opens in the first-time-visitor state until you search again.</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===================== EVENT LOG ===================== -->
+<aside id="elog" aria-label="Analytics event log">
+  <div class="el-head" id="elogHead">
+    <span class="el-dot" id="elogDot"></span>
+    <span class="el-title">ANALYTICS EVENT STREAM</span>
+    <span class="el-count" id="elogCount">0</span>
+    <span class="el-last" id="elogLast">waiting for events…</span>
+    <span class="el-actions">
+      <button class="el-btn" id="elogClear">CLEAR</button>
+      <svg class="el-chev" width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 6.5L6 1.5l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+  </div>
+  <div class="el-body"><div class="el-scroll" id="elogScroll">
+    <div class="el-empty">// Mixpanel-modelled event stream. Every payload is keyed on structured properties — never on button text. Interact with the search to see events fire.</div>
+  </div></div>
+</aside>
+<script>
+"use strict";
+/* ================================================================== */
+/* ==== CORE START (DOM-free: data + matcher — node-testable) ======= */
+/* ================================================================== */
+
+const UNIVERSITIES = {
+  "MIT":            { full:"Massachusetts Institute of Technology", sub:"MIT Professional Education", initials:"MIT", color:"#A31F34", tint:"#FBEDEF", aliases:["mit","massachusetts institute of technology"] },
+  "UT Austin":      { full:"The University of Texas at Austin", sub:"McCombs School of Business", initials:"UT", color:"#BF5700", tint:"#FCF0E6", aliases:["ut austin","ut","texas","university of texas","mccombs","austin","utaustin"] },
+  "Johns Hopkins":  { full:"Johns Hopkins University", sub:"Whiting School of Engineering", initials:"JH", color:"#002D72", tint:"#E9EFF9", aliases:["johns hopkins","john hopkins","jhu","hopkins"] },
+  "Great Lakes":    { full:"Great Lakes Executive Learning", sub:"Great Lakes Executive Learning", initials:"GL", color:"#0F766E", tint:"#E7F4F2", aliases:["great lakes","greatlakes"] },
+  "Northwestern":   { full:"Northwestern University", sub:"Northwestern School of Professional Studies", initials:"NW", color:"#4E2A84", tint:"#F1EBF9", aliases:["northwestern","kellogg"] },
+  "Duke CE":        { full:"Duke Corporate Education", sub:"Duke Corporate Education", initials:"DU", color:"#00539B", tint:"#E8F1F9", aliases:["duke","duke ce","duke corporate education"] }
+};
+
+const DOMAINS = [
+  { name:"AI & Machine Learning",            grad:"linear-gradient(135deg,#1B3B8F,#2B6CF6)",  aliases:["ai","ml","aiml","machine learning","artificial intelligence","deep learning"] },
+  { name:"Data Science & Business Analytics",grad:"linear-gradient(135deg,#0E7490,#22B8CF)",  aliases:["data science","business analytics","analytics","dsba","data analytics","data"] },
+  { name:"Generative AI",                    grad:"linear-gradient(135deg,#5B21B6,#8B5CF6)",  aliases:["genai","gen ai","generative ai","llm","llms"] },
+  { name:"AI in Healthcare",                 grad:"linear-gradient(135deg,#0F766E,#2DD4BF)",  aliases:["ai in healthcare","healthcare","health","medical","medicine"] },
+  { name:"Cloud Computing",                  grad:"linear-gradient(135deg,#075985,#38BDF8)",  aliases:["cloud","cloud computing","devops"] },
+  { name:"Cybersecurity",                    grad:"linear-gradient(135deg,#334155,#64748B)",  aliases:["cybersecurity","cyber security","security","cyber"] },
+  { name:"Digital Marketing",                grad:"linear-gradient(135deg,#9D174D,#EC4899)",  aliases:["digital marketing","marketing","seo","growth","martech"] },
+  { name:"Management",                       grad:"linear-gradient(135deg,#92400E,#F59E0B)",  aliases:["management","mba","leadership","pgpm","pgdm","business"] },
+  { name:"Software Development",             grad:"linear-gradient(135deg,#166534,#4ADE80)",  aliases:["software","software development","software engineering","coding","full stack","web development","programming"] }
+];
+
+/* ~30 realistic programs. `rank` orders the "popular" set (PRD C9: UTA AI/ML 740 clickers, MIT DSML 412, JHU Agentic 293). */
+const PROGRAMS = [
+  { id:"gl-utaiml", program:"PG Program in Artificial Intelligence & Machine Learning: Business Applications", university:"UT Austin", domain:"AI & Machine Learning", duration:"12 months", months:12, format:"Online", popular:true, rank:1, aliases:["pgp aiml","aiml","ai ml","artificial intelligence","machine learning","ml"] },
+  { id:"gl-mitdsml", program:"Data Science and Machine Learning: Making Data-Driven Decisions", university:"MIT", domain:"Data Science & Business Analytics", duration:"12 weeks", months:3, format:"Online + Mentorship", popular:true, rank:2, aliases:["dsml","data science","machine learning","ml","idss"] },
+  { id:"gl-jhuagentic", program:"Applied Agentic AI Professional Program", university:"Johns Hopkins", domain:"AI & Machine Learning", duration:"16 weeks", months:4, format:"Online + Mentorship", popular:true, rank:3, aliases:["agentic","agentic ai","ai agents","autonomous agents","jhu agentic"] },
+  { id:"gl-utadsba", program:"PG Program in Data Science & Business Analytics", university:"UT Austin", domain:"Data Science & Business Analytics", duration:"12 months", months:12, format:"Online", popular:true, rank:4, aliases:["pgp dsba","dsba","business analytics","data science"] },
+  { id:"gl-mitgenai", program:"Applied Generative AI for Digital Transformation", university:"MIT", domain:"Generative AI", duration:"8 weeks", months:2, format:"Online", popular:true, rank:5, aliases:["genai","gen ai","llm","digital transformation"] },
+  { id:"gl-jhuhealth", program:"AI in Healthcare and Medicine", university:"Johns Hopkins", domain:"AI in Healthcare", duration:"12 weeks", months:3, format:"Online", popular:true, rank:6, aliases:["healthcare ai","medical ai","clinical ai","medicine"] },
+  { id:"gl-mitadsp", program:"Applied Data Science Program: Leveraging AI for Effective Decision-Making", university:"MIT", domain:"Data Science & Business Analytics", duration:"12 weeks", months:3, format:"Online + Mentorship", popular:true, rank:7, aliases:["adsp","applied data science"] },
+  { id:"gl-nwmkt", program:"Digital Marketing Strategies and Analytics", university:"Northwestern", domain:"Digital Marketing", duration:"8 weeks", months:2, format:"Online", popular:true, rank:8, aliases:["marketing strategy","brand","performance marketing"] },
+  { id:"gl-mitnocode", program:"No-Code AI and Machine Learning", university:"MIT", domain:"AI & Machine Learning", duration:"12 weeks", months:3, format:"Online", popular:false, rank:99, aliases:["no code","nocode","no-code ai"] },
+  { id:"gl-mitagentic", program:"Designing Agentic AI Systems", university:"MIT", domain:"AI & Machine Learning", duration:"6 weeks", months:1.5, format:"Online", popular:false, rank:99, aliases:["agentic","ai agents","autonomous systems"] },
+  { id:"gl-mitcyber", program:"Cybersecurity for Leaders: Strategy and Risk", university:"MIT", domain:"Cybersecurity", duration:"8 weeks", months:2, format:"Online", popular:false, rank:99, aliases:["cyber risk","security strategy"] },
+  { id:"gl-utacloud", program:"PG Program in Cloud Computing", university:"UT Austin", domain:"Cloud Computing", duration:"8 months", months:8, format:"Online", popular:false, rank:99, aliases:["aws","azure","gcp","devops"] },
+  { id:"gl-utacyber", program:"PG Program in Cybersecurity", university:"UT Austin", domain:"Cybersecurity", duration:"8 months", months:8, format:"Online", popular:false, rank:99, aliases:["ethical hacking","security","infosec"] },
+  { id:"gl-utafsd", program:"Full Stack Software Development Bootcamp", university:"UT Austin", domain:"Software Development", duration:"24 weeks", months:6, format:"Online", popular:false, rank:99, aliases:["full stack","coding bootcamp","web development","javascript"] },
+  { id:"gl-jhugenai", program:"Applied Generative AI Certificate", university:"Johns Hopkins", domain:"Generative AI", duration:"12 weeks", months:3, format:"Online", popular:false, rank:99, aliases:["genai","llm","prompt engineering"] },
+  { id:"gl-jhudata", program:"Post Graduate Certificate in Data Analytics", university:"Johns Hopkins", domain:"Data Science & Business Analytics", duration:"6 months", months:6, format:"Online", popular:false, rank:99, aliases:["analytics","sql","tableau"] },
+  { id:"gl-gldse", program:"PGP in Data Science and Engineering", university:"Great Lakes", domain:"Data Science & Business Analytics", duration:"12 months", months:12, format:"Blended (Online + Classroom)", popular:false, rank:99, aliases:["pgp dse","data engineering"] },
+  { id:"gl-glpbi", program:"PG Program in Data Analytics with Power BI & SQL", university:"Great Lakes", domain:"Data Science & Business Analytics", duration:"6 months", months:6, format:"Online", popular:false, rank:99, aliases:["power bi","powerbi","pbi","sql","excel","microsoft power bi"] },
+  { id:"gl-glaiml", program:"PGP in Artificial Intelligence & Machine Learning", university:"Great Lakes", domain:"AI & Machine Learning", duration:"12 months", months:12, format:"Blended (Online + Classroom)", popular:false, rank:99, aliases:["pgp aiml","deep learning","neural networks"] },
+  { id:"gl-glmkt", program:"PG Program in Strategic Digital Marketing", university:"Great Lakes", domain:"Digital Marketing", duration:"6 months", months:6, format:"Online", popular:false, rank:99, aliases:["seo","performance marketing","growth marketing","martech"] },
+  { id:"gl-glpgpm", program:"PGP in Management (PGPM)", university:"Great Lakes", domain:"Management", duration:"15 months", months:15, format:"Classroom", popular:false, rank:99, aliases:["mba","pgdm","management","business school"] },
+  { id:"gl-glcloud", program:"PG Program in Cloud Computing", university:"Great Lakes", domain:"Cloud Computing", duration:"6 months", months:6, format:"Online", popular:false, rank:99, aliases:["aws","azure","kubernetes"] },
+  { id:"gl-glgenai", program:"Applied Generative AI for Working Professionals", university:"Great Lakes", domain:"Generative AI", duration:"5 months", months:5, format:"Online", popular:false, rank:99, aliases:["genai","llms","chatgpt","copilot"] },
+  { id:"gl-glswe", program:"Software Engineering Bootcamp with Generative AI", university:"Great Lakes", domain:"Software Development", duration:"6 months", months:6, format:"Online", popular:false, rank:99, aliases:["software engineering","coding","full stack","mern"] },
+  { id:"gl-nwpm", program:"AI-Driven Product Management Certificate", university:"Northwestern", domain:"Management", duration:"10 weeks", months:2.5, format:"Online", popular:false, rank:99, aliases:["product management","pm","product strategy"] },
+  { id:"gl-nwgenai", program:"Executive Program in Generative AI Strategy", university:"Northwestern", domain:"Generative AI", duration:"8 weeks", months:2, format:"Online", popular:false, rank:99, aliases:["genai strategy","executive ai","ai for leaders"] },
+  { id:"gl-nwhealth", program:"AI for Healthcare Management", university:"Northwestern", domain:"AI in Healthcare", duration:"10 weeks", months:2.5, format:"Online", popular:false, rank:99, aliases:["health systems","hospital management","healthcare"] },
+  { id:"gl-dukeai", program:"AI Strategy for Business Leaders", university:"Duke CE", domain:"Management", duration:"10 weeks", months:2.5, format:"Online", popular:false, rank:99, aliases:["ai strategy","executive education","leadership"] },
+  { id:"gl-dukedx", program:"Digital Transformation Leadership Program", university:"Duke CE", domain:"Management", duration:"12 weeks", months:3, format:"Online", popular:false, rank:99, aliases:["digital transformation","change management"] },
+  { id:"gl-dukecyber", program:"Cybersecurity Leadership and Governance", university:"Duke CE", domain:"Cybersecurity", duration:"8 weeks", months:2, format:"Online", popular:false, rank:99, aliases:["ciso","governance","risk management"] },
+  { id:"gl-dukedata", program:"Data-Driven Decision Making for Executives", university:"Duke CE", domain:"Data Science & Business Analytics", duration:"6 weeks", months:1.5, format:"Online", popular:false, rank:99, aliases:["decision making","executive analytics"] }
+];
+
+const TRENDING = ["Agentic AI","Generative AI","AI & Machine Learning","Data Science & Analytics","Data Analytics (Power BI)","AI in Healthcare"];
+const PLACEHOLDERS = ["Try “agentic AI”","Search programs from MIT, UT Austin, Johns Hopkins…","Try “data science”"];
+const LOGIN_TRIGGERS = ["login","log in","olympus","my courses","my course","sign in","signin","my dashboard"];
+const DURATION_BUCKETS = ["Under 6 months","6–12 months","12+ months"];
+
+/* ---------- text utils ---------- */
+const STOP = new Set(["of","the","and","in","for","with","a","an","to","on","at","from"]);
+function norm(s){
+  return String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"")
+    .replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+function tokenize(s){
+  return norm(s).split(" ").filter(t => t.length >= 2 && !STOP.has(t));
+}
+function lev(a,b,max){
+  const cap = (max == null ? 2 : max);
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++){
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++){
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + cost);
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/* score one query token vs one target token: exact > prefix > substring > fuzzy (lev ≤ 2) */
+function tokenScore(q,t){
+  if (q === t) return 1;
+  if (t.startsWith(q) && q.length >= 2) return 0.82 + 0.14 * (q.length / t.length);
+  if (q.startsWith(t) && t.length >= 3) return 0.7;
+  if (q.length >= 3 && t.includes(q)) return 0.68;
+  if (q.length >= 3){
+    const cut = t.slice(0, Math.min(t.length, q.length + 1));
+    if (lev(q, cut, 1) <= 1) return 0.62;               /* prefix-fuzzy: "jon" → "joh(ns)" */
+  }
+  if (q.length >= 4){
+    const d = lev(q, t, 2);
+    if (d === 1) return 0.72;
+    if (d === 2 && q.length >= 4) return q.length >= 5 ? 0.55 : 0.5;
+  }
+  return 0;
+}
+
+/* ---------- haystacks ---------- */
+function buildHaystack(p){
+  const bag = new Map();
+  const add = (tok,w) => { if (!bag.has(tok) || bag.get(tok) < w) bag.set(tok,w); };
+  const uni = UNIVERSITIES[p.university];
+  tokenize(p.university).forEach(t => add(t,1.15));
+  tokenize(uni.full).forEach(t => add(t,1.1));
+  uni.aliases.forEach(a => tokenize(a).forEach(t => add(t,1.15)));
+  tokenize(p.program).forEach(t => add(t,1.0));
+  p.aliases.forEach(a => tokenize(a).forEach(t => add(t,1.0)));
+  tokenize(p.domain).forEach(t => add(t,0.85));
+  const dom = DOMAINS.find(d => d.name === p.domain);
+  if (dom) dom.aliases.forEach(a => tokenize(a).forEach(t => add(t,0.8)));
+  return [...bag.entries()].map(([t,w]) => ({t,w}));
+}
+PROGRAMS.forEach(p => { p._hay = buildHaystack(p); p._prognorm = norm(p.program); });
+
+/* ---------- search ---------- */
+function searchPrograms(query){
+  const qt = tokenize(query);
+  if (!qt.length) return [];
+  const nq = norm(query);
+  const out = [];
+  for (const p of PROGRAMS){
+    let total = 0, matched = 0;
+    for (const q of qt){
+      let best = 0;
+      for (const {t,w} of p._hay){
+        const s = tokenScore(q,t) * w;
+        if (s > best) best = s;
+        if (best >= 1.15) break;
+      }
+      if (best >= 0.5){ matched++; total += Math.min(best, 1.15); }
+    }
+    const need = qt.length <= 2 ? qt.length : qt.length - 1;   /* allow one miss on 3+ token queries */
+    if (matched < need) continue;
+    let score = total / qt.length;
+    if (matched < qt.length) score *= 0.8;
+    if (p._prognorm.includes(nq) && nq.length >= 4) score += 0.15;
+    if (p.popular) score += 0.04;
+    if (score < 0.45) continue;
+    out.push({ p, score });
+  }
+  out.sort((a,b) => b.score - a.score || a.p.rank - b.p.rank || a.p.program.localeCompare(b.p.program));
+  return out;
+}
+
+/* ---------- whole-query detectors ---------- */
+function detectUniversity(query){
+  const qt = tokenize(query);
+  if (!qt.length || qt.length > 4) return null;
+  for (const [name,u] of Object.entries(UNIVERSITIES)){
+    const toks = new Set([...tokenize(name), ...tokenize(u.full), ...u.aliases.flatMap(tokenize)]);
+    const ok = qt.every(q => [...toks].some(t => tokenScore(q,t) >= 0.6));
+    if (ok) return name;
+  }
+  return null;
+}
+function detectDomain(query){
+  const qt = tokenize(query);
+  if (!qt.length || qt.length > 5) return null;
+  for (const d of DOMAINS){
+    const toks = new Set([...tokenize(d.name), ...d.aliases.flatMap(tokenize)]);
+    const ok = qt.every(q => [...toks].some(t => tokenScore(q,t) >= 0.6));
+    if (ok) return d.name;
+  }
+  return null;
+}
+function detectLoginIntent(query){
+  const nq = norm(query);
+  if (!nq) return false;
+  return LOGIN_TRIGGERS.some(trig => {
+    if (nq === trig || nq.includes(trig)) return true;
+    return nq.split(" ").some(w => w.length >= 4 && lev(w, trig.replace(/\s/g,""), 1) <= 1);
+  });
+}
+function durationBucket(p){
+  if (p.months < 6) return DURATION_BUCKETS[0];
+  if (p.months <= 12) return DURATION_BUCKETS[1];
+  return DURATION_BUCKETS[2];
+}
+function domainPrograms(domain){ return PROGRAMS.filter(p => p.domain === domain); }
+function popularPrograms(n){ return PROGRAMS.filter(p => p.popular).sort((a,b) => a.rank - b.rank).slice(0, n || 4); }
+
+/* ---------- query-scope suggestions (config-driven, like the placeholder list) ---------- */
+const SUGGESTION_POOL = [
+  "data analysis","data analysis for business","data analysis for business decisions","data analysis for managers",
+  "data analytics","data analytics with power bi","data science","data science and machine learning",
+  "data engineering","data driven decision making","data visualization","business intelligence",
+  "machine learning","machine learning for business","deep learning","artificial intelligence",
+  "ai for leaders","ai in healthcare","ai agents","agentic ai","applied ai","no code ai",
+  "generative ai","generative ai for executives","prompt engineering","llm engineering",
+  "cloud computing","cloud architecture","aws certification","devops",
+  "cybersecurity","cybersecurity for leaders","ethical hacking","cyber risk management",
+  "digital marketing","digital marketing strategy","seo","performance marketing","growth marketing",
+  "mba","product management","business analytics","leadership","digital transformation",
+  "software development","full stack development","software engineering","coding bootcamp","web development",
+  "power bi","sql","python for data science"
+];
+function suggestFor(query, maxExtra){
+  const nq = norm(query);
+  if (nq.length < 2) return [];
+  const seen = new Set([nq]);
+  const cand = [];
+  const qFirst = nq.split(" ")[0];
+  for (const ph of SUGGESTION_POOL){
+    if (seen.has(ph)) continue;
+    let rank = -1;
+    if (ph.startsWith(nq)) rank = 0;
+    else if (ph.includes(" " + nq) || (nq.length >= 3 && ph.includes(nq))) rank = 1;
+    else {
+      const pFirst = ph.split(" ")[0];
+      if (qFirst.length >= 3 && lev(qFirst, pFirst, 1) <= 1) rank = 2;
+    }
+    if (rank >= 0){ cand.push({ ph, rank }); seen.add(ph); }
+  }
+  cand.sort((a,b) => a.rank - b.rank || a.ph.length - b.ph.length || a.ph.localeCompare(b.ph));
+  return [nq, ...cand.slice(0, maxExtra == null ? 4 : maxExtra).map(c => c.ph)];
+}
+
+/* ================================================================== */
+/* ==== CORE END ==================================================== */
+/* ================================================================== */
+/* ================================================================== */
+/* ==== UI LAYER: state, analytics, toast, view renderers ========== */
+/* ================================================================== */
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const el = {
+  screen: $("#screen"), scroller: $("#scroller"), nav: $("#siteNav"),
+  dim: $("#dim"), panel: $("#panel"), sheet: $("#sheet"), sheetBody: $("#sheetBody"),
+  navSearch: $("#navSearch"), navInput: $("#navInput"),
+  heroSearch: $("#heroSearch"), heroInput: $("#heroInput"),
+  sheetInput: $("#sheetInput"), toast: $("#toast"), sr: $("#srStatus"),
+  page: $("#page"), redirect: $("#redirectPage"), chat: $("#chatFab")
+};
+
+const S = {
+  open:false, source:null, view:"trending", query:"", qTokens:[],
+  taMatches:[], loginFirst:false,
+  base:[], ctx:{ query:"", domain:null, university:null },
+  options:[], activeIndex:-1,
+  dirty:false,               /* typed since last submit/click — powers search_abandoned */
+  viewport:"desktop", entry:"nav", resultsMode:"inplace"
+};
+
+const isMobile = () => el.screen.clientWidth < 720;
+
+/* ---------- repeat-user memory (session persists via localStorage; P1 in the PRD) ---------- */
+function loadList(key){
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(v) ? v : null; }
+  catch(e){ return null; }
+}
+function saveList(key, list){ try { localStorage.setItem(key, JSON.stringify(list)); } catch(e){} }
+/* seeded on first run so the repeat-user states are visible in the review without priming */
+let recentSearches = loadList("gl_recent_searches");
+if (!recentSearches){ recentSearches = ["agentic ai", "data science"]; saveList("gl_recent_searches", recentSearches); }
+let viewedPrograms = loadList("gl_viewed_programs");
+if (!viewedPrograms){ viewedPrograms = ["gl-jhuagentic"]; saveList("gl_viewed_programs", viewedPrograms); }
+function pushRecent(q){
+  const nq = q.trim();
+  if (!nq) return;
+  recentSearches = [nq, ...recentSearches.filter(x => x.toLowerCase() !== nq.toLowerCase())].slice(0, 4);
+  saveList("gl_recent_searches", recentSearches);
+}
+function pushViewed(id){
+  viewedPrograms = [id, ...viewedPrograms.filter(x => x !== id)].slice(0, 2);
+  saveList("gl_viewed_programs", viewedPrograms);
+}
+
+/* ---------- svg fragments ---------- */
+const IC = {
+  trend:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 10l4-4 2.5 2.5L13 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 3h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chipTrend:'<svg class="c-ic" width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 10l4-4 2.5 2.5L13 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 3h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  enter:'<svg class="ta-enter" width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M13 3v5a2 2 0 0 1-2 2H3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 7l-3 3 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  arrow:'<svg width="13" height="11" viewBox="0 0 16 14" fill="none"><path d="M9 1l6 6-6 6M15 7H1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock:'<svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="7" width="11" height="7" rx="1.8" stroke="currentColor" stroke-width="1.7"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.7"/></svg>',
+  warn:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L15 14H1L8 1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".9" fill="currentColor"/></svg>',
+  bigSearch:'<svg width="26" height="26" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  sug:'<svg class="s-ic" width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.6"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  clockLabel:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clockRow:'<svg class="s-ic" width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  resume:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.8 8A5.8 5.8 0 1 1 8 2.2c2 0 3.8 1 4.8 2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.2 1.6v3.4H9.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  star:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.5l-3.8 2 .7-4.2-3.1-3 4.3-.6L8 1.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- utils ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function hl(text, qTokens){
+  if (!qTokens || !qTokens.length) return esc(text);
+  const low = text.toLowerCase(), ranges = [];
+  for (const q of qTokens){
+    if (q.length < 2) continue;
+    const i = low.indexOf(q);
+    if (i >= 0){ ranges.push([i, i + q.length]); continue; }
+    const re = new RegExp("\\b" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const m = re.exec(text);
+    if (m) ranges.push([m.index, m.index + q.length]);
+  }
+  if (!ranges.length) return esc(text);
+  ranges.sort((a,b) => a[0] - b[0]);
+  const merged = [];
+  for (const r of ranges){
+    const last = merged[merged.length - 1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice());
+  }
+  let out = "", pos = 0;
+  for (const [s,e] of merged){ out += esc(text.slice(pos,s)) + "<mark>" + esc(text.slice(s,e)) + "</mark>"; pos = e; }
+  return out + esc(text.slice(pos));
+}
+/* campus-style thumbnails (placeholder imagery, per feedback): flat inline-SVG scenes, one per university */
+/* photo = Unsplash CDN (free, hotlink-safe); the SVG scene stays underneath as the offline fallback */
+const CAMPUS = {
+  "MIT":           { sky:"#D8E7FC", ground:"#A9CDA4", type:"dome",    photo:"1562774053-701939374585" },
+  "UT Austin":     { sky:"#FFE7D2", ground:"#B9CD9C", type:"tower",   photo:"1607237138185-eedd9c632b0b" },
+  "Johns Hopkins": { sky:"#DFEAF9", ground:"#A3C8A6", type:"columns", photo:"1591123120675-6f7f1aae0e5b" },
+  "Great Lakes":   { sky:"#DDF1EE", ground:"#A9CDA4", type:"modern",  photo:"1580537659466-0a9bfa916a54" },
+  "Northwestern":  { sky:"#ECE5FA", ground:"#AECBA0", type:"gothic",  photo:"1568792923760-d70635a89fdc" },
+  "Duke CE":       { sky:"#E2EEF9", ground:"#A3C8A6", type:"spire",   photo:"1592280771190-3e2e4d571952" }
+};
+const BUILDINGS = {
+  dome:    '<rect x="13" y="26" width="30" height="10" fill="#2A3550"/><path d="M18 26a10 10 0 0 1 20 0z" fill="#2A3550"/><rect x="26.6" y="14.5" width="2.8" height="5" fill="#2A3550"/><rect x="20" y="29" width="2.4" height="7" fill="#EDF2FA"/><rect x="26.8" y="29" width="2.4" height="7" fill="#EDF2FA"/><rect x="33.6" y="29" width="2.4" height="7" fill="#EDF2FA"/>',
+  tower:   '<rect x="25" y="10" width="7" height="26" fill="#2A3550"/><rect x="13" y="25" width="12" height="11" fill="#364362"/><rect x="32" y="25" width="12" height="11" fill="#364362"/><circle cx="28.5" cy="16" r="1.9" fill="#F5E9DC"/><rect x="26.7" y="7" width="3.6" height="3" fill="#2A3550"/>',
+  columns: '<path d="M14 24l14-8 14 8z" fill="#2A3550"/><rect x="15" y="24" width="26" height="12" fill="#2A3550"/><rect x="18" y="26" width="2.6" height="10" fill="#EDF2FA"/><rect x="23.5" y="26" width="2.6" height="10" fill="#EDF2FA"/><rect x="29" y="26" width="2.6" height="10" fill="#EDF2FA"/><rect x="34.5" y="26" width="2.6" height="10" fill="#EDF2FA"/>',
+  modern:  '<rect x="12" y="20" width="11" height="16" fill="#2A3550"/><rect x="25" y="14" width="9" height="22" fill="#364362"/><rect x="36" y="23" width="9" height="13" fill="#2A3550"/><rect x="27" y="17" width="5" height="2" fill="#DCE6F5"/><rect x="27" y="22" width="5" height="2" fill="#DCE6F5"/><rect x="27" y="27" width="5" height="2" fill="#DCE6F5"/>',
+  gothic:  '<rect x="24" y="14" width="9" height="22" fill="#2A3550"/><path d="M24 14l4.5-6 4.5 6z" fill="#2A3550"/><rect x="13" y="26" width="11" height="10" fill="#364362"/><rect x="33" y="26" width="11" height="10" fill="#364362"/><path d="M27 24h3v5h-3z" fill="#E9E2F6"/>',
+  spire:   '<path d="M26 8l2.5-4L31 8v10h-5z" fill="#2A3550"/><rect x="24" y="18" width="9" height="18" fill="#2A3550"/><rect x="14" y="27" width="10" height="9" fill="#364362"/><rect x="33" y="27" width="10" height="9" fill="#364362"/><path d="M27.2 26h3v6h-3z" fill="#E4EDF8"/>'
+};
+function campusThumb(uniName){
+  const c = CAMPUS[uniName] || CAMPUS["MIT"];
+  return `<span class="u-thumb" aria-hidden="true"><svg viewBox="0 0 56 44" preserveAspectRatio="xMidYMid slice">
+    <rect width="56" height="44" fill="${c.sky}"/>
+    <circle cx="46" cy="9" r="4.5" fill="#FFFFFF" opacity=".85"/>
+    <ellipse cx="12" cy="11" rx="7" ry="2.6" fill="#FFFFFF" opacity=".7"/>
+    <rect y="34" width="56" height="10" fill="${c.ground}"/>
+    ${BUILDINGS[c.type]}
+    <circle cx="8" cy="31" r="4.6" fill="#6E9E6C"/><rect x="7.2" y="33" width="1.6" height="4" fill="#57755B"/>
+    <circle cx="49" cy="32" r="3.8" fill="#7CAB77"/><rect x="48.3" y="33.5" width="1.4" height="3.4" fill="#57755B"/>
+  </svg><img src="https://images.unsplash.com/photo-${c.photo}?w=112&h=88&fit=crop&auto=format&q=60" alt="" loading="lazy" onerror="this.remove()"></span>`;
+}
+
+/* ---------- analytics event log ---------- */
+const SESSION = "s_" + Math.random().toString(36).slice(2, 10);
+const elog = { list: $("#elogScroll"), count: $("#elogCount"), last: $("#elogLast"), dot: $("#elogDot"), n: 0 };
+const EVENT_COLOR = {
+  search_opened:"c-open", search_impression:"c-imp",
+  trending_chip_clicked:"c-click", typeahead_result_clicked:"c-click", result_clicked:"c-click",
+  login_shortcut_clicked:"c-click", advisor_cta_clicked:"c-click", explore_domain_clicked:"c-click",
+  search_typed:"c-type", suggestion_clicked:"c-click", recent_search_clicked:"c-click",
+  search_submitted:"c-sub", filter_applied:"c-sub",
+  no_result_search:"c-warn", search_abandoned:"c-warn", filter_relaxed:"c-warn"
+};
+function logEvent(name, props){
+  const now = new Date();
+  const payload = { event:name, properties:{
+    distinct_id:"demo_user_001", session_id:SESSION, time:now.toISOString(),
+    viewport:S.viewport, entry_placement:S.entry, results_mode:S.resultsMode,
+    ...(props || {})
+  }};
+  elog.n++;
+  elog.count.textContent = elog.n;
+  elog.last.innerHTML = `last: <b>${esc(name)}</b>`;
+  elog.dot.classList.remove("flash"); void elog.dot.offsetWidth; elog.dot.classList.add("flash");
+  const empty = elog.list.querySelector(".el-empty");
+  if (empty) empty.remove();
+  const t = now.toTimeString().slice(0,8) + "." + String(now.getMilliseconds()).padStart(3,"0");
+  const row = document.createElement("div");
+  row.className = "el-row new";
+  row.innerHTML = `<span class="el-t">${t}</span><span class="el-n ${EVENT_COLOR[name] || ""}">${esc(name)}</span><span class="el-p">${esc(JSON.stringify(payload.properties))}</span>`;
+  elog.list.appendChild(row);
+  while (elog.list.children.length > 250) elog.list.firstChild.remove();
+  elog.list.parentElement.scrollTop = elog.list.parentElement.scrollHeight;
+  return payload;
+}
+
+/* ---------- toast (routing simulation) ---------- */
+let toastTimer = null;
+function showToast(html){
+  el.toast.innerHTML = `<span class="t-arrow">${IC.arrow}</span><span>${html}</span>`;
+  el.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3000);
+}
+function navigateToProgram(p){
+  pushViewed(p.id);
+  showToast(`Navigating to program page: <b>${esc(p.university)} — ${esc(p.program)}</b>`);
+  S.dirty = false;
+  closeOverlay();
+}
+
+/* ---------- view templates ---------- */
+function taRowHTML(p, pos, qTokens, action){
+  return `<button class="ta-row" role="option" data-opt data-action="${action || "ta"}" data-id="${p.id}" data-pos="${pos}">
+    ${campusThumb(p.university)}
+    <span class="ta-txt">
+      <span class="ta-title">${hl(p.program, qTokens)}</span>
+      <span class="ta-sub">${esc(UNIVERSITIES[p.university].full)} · ${esc(p.duration)}</span>
+    </span>
+    ${IC.enter}
+  </button>`;
+}
+function hlSuggest(s, query){
+  const nq = norm(query);
+  if (nq && s.startsWith(nq) && s.length > nq.length) return esc(nq) + "<b>" + esc(s.slice(nq.length)) + "</b>";
+  return esc(s);
+}
+function loginRowHTML(){
+  return `<button class="login-row" role="option" data-opt data-action="login">
+    <span class="u-tile">${IC.lock}</span>
+    <span class="ta-txt">
+      <span class="login-t">Looking for Olympus?</span>
+      <span class="login-s">Log in to access your courses and learner dashboard</span>
+    </span>
+    ${IC.enter}
+  </button>`;
+}
+function cardHTML(p, action, pos, qTokens){
+  return `<button class="pcard" role="option" data-opt data-action="${action}" data-id="${p.id}" data-pos="${pos}">
+    <span class="pc-top">
+      ${campusThumb(p.university)}
+      <span class="pc-uni">${esc(p.university)}<small>${esc(UNIVERSITIES[p.university].sub)}</small></span>
+      ${p.popular ? '<span class="badge-pop">POPULAR</span>' : ""}
+    </span>
+    <span class="pc-name">${hl(p.program, qTokens)}</span>
+    <span class="pc-meta"><span class="dm">${esc(p.domain)}</span><span>${esc(p.duration)} · ${esc(p.format)}</span></span>
+    <span class="pc-cta">View Program ${IC.arrow}</span>
+  </button>`;
+}
+function domainChipsHTML(action){
+  return DOMAINS.map((d,i) =>
+    `<button class="chip" role="option" data-opt data-action="${action}" data-domain="${esc(d.name)}" data-pos="${i}">${esc(d.name)}</button>`
+  ).join("");
+}
+
+function vTrending(){
+  const chips = TRENDING.map((c,i) =>
+    `<button class="chip" role="option" data-opt data-action="trend" data-chip="${esc(c)}" data-pos="${i}">${IC.chipTrend}${esc(c)}</button>`
+  ).join("");
+  const recentsHTML = recentSearches.length
+    ? `<div class="ov-sec">
+        <div class="ov-label">${IC.clockLabel} You previously searched</div>
+        <div class="rec-list">${recentSearches.map((q,i) =>
+          `<button class="sug-row" role="option" data-opt data-action="recent" data-q="${esc(q)}" data-pos="${i}">${IC.clockRow}<span>${esc(q)}</span></button>`
+        ).join("")}</div>
+      </div>`
+    : "";
+  const viewed = viewedPrograms.map(byId).filter(Boolean);
+  const keepHTML = viewed.length
+    ? `<div class="ov-sec">
+        <div class="ov-label">${IC.resume} Keep exploring</div>
+        <div class="keep-list">${viewed.map((p,i) => taRowHTML(p, i, [], "keep")).join("")}</div>
+      </div>`
+    : "";
+  /* first-time visitors (no history yet) get two popular courses after the trending skills */
+  const firstTimeHTML = (!recentSearches.length && !viewed.length)
+    ? `<div class="ov-sec">
+        <div class="ov-label">${IC.star} Popular programs</div>
+        <div class="keep-list">${popularPrograms(2).map((p,i) => taRowHTML(p, i, [], "pop")).join("")}</div>
+      </div>`
+    : "";
+  return {
+    body:`<div role="listbox" id="optList" aria-label="Recent searches, recently viewed programs and trending skills">
+      ${recentsHTML}${keepHTML}
+      <div class="ov-sec">
+        <div class="ov-label">${IC.trend} Trending in the US</div>
+        <div class="chips">${chips}</div>
+      </div>
+      ${firstTimeHTML}
+      <div class="ov-hintline in-sec">Search 1,000+ programs by skill, university or program name — typos are okay.</div>
+    </div>`,
+    foot: isMobile() ? "" :
+      `<div class="foot-keys"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> select</span><span><kbd>Esc</kbd> close</span></div>`,
+    sr:`Search open. ${recentSearches.length} recent searches, ${viewed.length} recently viewed programs and six trending skills shown.`
+  };
+}
+function vTypeahead(){
+  const rows = S.taMatches.slice(0, 4);
+  const sugs = S.loginFirst ? [] : suggestFor(S.query, 4);
+  const sugHTML = sugs.length
+    ? `<div class="sug-list">` + sugs.map((s,i) =>
+        `<button class="sug-row" role="option" data-opt data-action="suggest" data-q="${esc(s)}" data-pos="${i}">${IC.sug}<span>${hlSuggest(s, S.query)}</span></button>`
+      ).join("") + `</div>`
+    : "";
+  const relHTML = rows.length
+    ? `<h3 class="sec-head">Related Programs</h3>
+       <div class="rel-list">` + rows.map((m,i) => taRowHTML(m.p, i, S.qTokens)).join("") + `</div>
+       <button class="view-all" id="seeAll" data-opt data-action="see-all">View all Related Programs ${IC.arrow}</button>`
+    : "";
+  const n = S.taMatches.length;
+  return {
+    body:`<div role="listbox" id="optList" aria-label="Search suggestions and matching programs">
+      ${S.loginFirst ? loginRowHTML() : ""}${sugHTML}${relHTML}
+    </div>`,
+    foot:"",
+    sr:`${sugs.length} suggestions and ${n} related programs for ${S.query}.${S.loginFirst ? " Login shortcut available." : ""}`
+  };
+}
+function vTypeaheadEmpty(){
+  const cards = popularPrograms(4).map((p,i) => cardHTML(p, "pop", i, [])).join("");
+  return {
+    body:`<div class="pop-head">
+      <h3>No matches for <q>${esc(S.query)}</q> yet</h3>
+      <p>Popular programs learners choose most:</p>
+    </div>
+    <div class="card-grid" role="listbox" id="optList" aria-label="Popular programs">${cards}</div>`,
+    foot:`<span class="foot-label">Check the spelling, try a broader skill, or press <b>Enter</b> to search everything.</span>`,
+    sr:`No direct matches for ${S.query}. Showing 4 popular programs.`
+  };
+}
+function vResults(){
+  const shown = S.base;
+  const title = S.ctx.university
+    ? `Programs from <q>${esc(S.ctx.university)}</q>`
+    : `Programs for <q>${esc(S.ctx.query)}</q>`;
+  const exploreDomain = S.ctx.domain || (shown[0] ? shown[0].domain : "AI & Machine Learning");
+  const cards = shown.map((p,i) => cardHTML(p, "res", i, S.qTokens)).join("");
+  return {
+    body:`<div class="res-head"><h3>${title}</h3><span class="res-count">${shown.length} program${shown.length === 1 ? "" : "s"}</span></div>
+      <div class="res-grid" role="listbox" id="optList" aria-label="Program results">${cards}</div>`,
+    foot:`<span class="foot-label">Keep exploring without losing your search</span>
+      <button class="explore-domain" data-action="explore" data-domain="${esc(exploreDomain)}">Explore all of ${esc(exploreDomain)} ${IC.arrow}</button>`,
+    sr:`${shown.length} programs shown for ${S.ctx.query}.`
+  };
+}
+function vNoResults(){
+  const pops = popularPrograms(4).map((p,i) => cardHTML(p, "pop", i, [])).join("");
+  return {
+    body:`<div role="listbox" id="optList" aria-label="No results — explore domains, popular programs or contact an advisor">
+      <div class="nores">
+        <span class="nores-ic">${IC.bigSearch}</span>
+        <h3>We couldn’t find <q>${esc(S.query)}</q></h3>
+        <p>Explore by domain instead — or jump straight into a popular program.</p>
+        <div class="chips">${domainChipsHTML("domchip")}</div>
+      </div>
+      <h3 class="sec-head">Popular programs</h3>
+      <div class="card-grid">${pops}</div>
+      <div class="adv-banner">
+        <div class="ab-txt"><b>Not sure where to start?</b><span>Talk to a program advisor — free 15-minute call, we reply within one business day.</span></div>
+        <button class="btn-cta ab-cta" role="option" data-opt data-action="advisor">TALK TO AN ADVISOR ${IC.arrow}</button>
+      </div>
+    </div>`,
+    foot:"",
+    sr:`No results for ${S.query}. Domain shortcuts, four popular programs and an advisor contact are shown.`
+  };
+}
+
+/* ---------- render ---------- */
+function render(instant){
+  const view = { trending:vTrending, typeahead:vTypeahead, typeahead_empty:vTypeaheadEmpty, results:vResults, no_results:vNoResults }[S.view]();
+  if (isMobile()){
+    el.sheetBody.innerHTML = view.body + (view.foot ? `<div class="ov-foot">${view.foot}</div>` : "");
+  } else {
+    el.panel.innerHTML = `<div class="ov-scroll">${view.body}</div>` + (view.foot ? `<div class="ov-foot">${view.foot}</div>` : "");
+    positionPanel();
+  }
+  collectOptions();
+  el.sr.textContent = view.sr;
+  armEnterHint();
+}
+function collectOptions(){
+  const root = isMobile() ? el.sheetBody : el.panel;
+  S.options = [...root.querySelectorAll("[data-opt]")];
+  S.options.forEach((o,i) => { o.id = "opt-" + i; o.setAttribute("aria-selected","false"); });
+  S.activeIndex = -1;
+  activeInput().setAttribute("aria-activedescendant","");
+}
+function setActive(i, scroll){
+  const prev = S.options[S.activeIndex];
+  if (prev){ prev.classList.remove("kb-active"); prev.setAttribute("aria-selected","false"); }
+  S.activeIndex = i;
+  const cur = S.options[i];
+  if (cur){
+    cur.classList.add("kb-active");
+    cur.setAttribute("aria-selected","true");
+    activeInput().setAttribute("aria-activedescendant", cur.id);
+    if (scroll !== false) cur.scrollIntoView({ block:"nearest" });
+  } else {
+    activeInput().setAttribute("aria-activedescendant","");
+  }
+}
+/* “Typed but never completed” hint: pulse the Enter affordance after a pause (PRD §5 edge cases) */
+let hintTimer = null;
+function armEnterHint(){
+  clearTimeout(hintTimer);
+  if (S.view !== "typeahead" || RM) return;
+  hintTimer = setTimeout(() => {
+    const b = (isMobile() ? el.sheetBody : el.panel).querySelector("#seeAll");
+    if (b) b.classList.add("pulse");
+  }, 2500);
+}
+/* ================================================================== */
+/* ==== WIRING: overlay, submit, filters, demo controls, init ====== */
+/* ================================================================== */
+
+const byId = id => PROGRAMS.find(p => p.id === id);
+function activeInput(){
+  if (S.open && isMobile()) return el.sheetInput;
+  if (isMobile()) return el.sheetInput;
+  return S.entry === "hero" ? el.heroInput : el.navInput;
+}
+function currentSource(){
+  if (S.entry === "hero") return "hero";
+  return isMobile() ? "mobile_nav_icon" : "nav";
+}
+function syncInputs(q){
+  [el.navInput, el.heroInput, el.sheetInput].forEach(i => { i.value = q; });
+  $$(".gl-search,.hero-search,.sheet-field").forEach(w => {
+    const inp = w.querySelector("input");
+    if (inp) w.classList.toggle("has-value", !!inp.value);
+  });
+}
+
+/* ---------- overlay open/close/position ---------- */
+function positionPanel(){
+  if (isMobile()) return;
+  const sr = el.screen.getBoundingClientRect();
+  const field = S.entry === "hero" ? el.heroSearch : el.navSearch;
+  const fr = field.getBoundingClientRect();
+  const width = Math.min(720, sr.width - 32);
+  const left = Math.max(16, Math.min(fr.left - sr.left, sr.width - width - 16));
+  const top = fr.bottom - sr.top + 10;
+  el.panel.style.width = width + "px";
+  el.panel.style.left = left + "px";
+  el.panel.style.top = top + "px";
+  /* cap height so the panel can never reach the AI chat bubble (PRD §6) */
+  el.panel.style.maxHeight = Math.max(220, sr.height - top - 96) + "px";
+}
+function openOverlay(source, keepView){
+  if (S.open) return;
+  S.open = true; S.source = source;
+  document.body.classList.add("overlay-open");
+  logEvent("search_opened", { source });
+  if (isMobile()){
+    el.sheet.classList.add("show");
+    if (RM) el.sheet.classList.add("instant");
+    el.sheetInput.value = S.query;
+    setTimeout(() => el.sheetInput.focus(), RM ? 0 : 80);
+  } else {
+    el.panel.classList.add("show");
+    if (RM) el.panel.classList.add("instant");
+    (S.entry === "hero" ? el.heroSearch : el.navSearch).classList.add("src-active");
+    positionPanel();
+  }
+  [el.navInput, el.heroInput, el.sheetInput].forEach(i => i.setAttribute("aria-expanded","true"));
+  if (!keepView) decideView();
+  render();
+}
+function closeOverlay(){
+  if (!S.open) return;
+  const q = S.query.trim();
+  if (q && S.dirty){ logEvent("search_abandoned", { partial_query:q }); S.dirty = false; }
+  S.open = false;
+  document.body.classList.remove("overlay-open");
+  el.panel.classList.remove("show","instant");
+  el.sheet.classList.remove("show","instant");
+  el.navSearch.classList.remove("src-active");
+  el.heroSearch.classList.remove("src-active");
+  [el.navInput, el.heroInput, el.sheetInput].forEach(i => {
+    i.setAttribute("aria-expanded","false");
+    i.setAttribute("aria-activedescendant","");
+  });
+  clearTimeout(hintTimer);
+  if (document.activeElement === el.sheetInput) el.sheetInput.blur();
+}
+
+/* ---------- typing pipeline (120ms debounce, <100ms perceived render) ---------- */
+let deb = null;
+function decideView(){
+  const q = S.query.trim();
+  S.qTokens = tokenize(q);
+  if (q.length < 2){ S.view = "trending"; S.loginFirst = false; return; }
+  S.loginFirst = detectLoginIntent(q);
+  S.taMatches = searchPrograms(q);
+  S.view = (S.loginFirst || S.taMatches.length) ? "typeahead" : "typeahead_empty";
+}
+function handleInput(e){
+  const v = e.target.value;
+  S.query = v; S.dirty = true;
+  const wrap = e.target.closest(".gl-search,.hero-search,.sheet-field");
+  if (wrap) wrap.classList.toggle("has-value", !!v);
+  if (!S.open) openOverlay(sourceForInput(e.target));
+  clearTimeout(deb);
+  deb = setTimeout(() => {
+    const q = v.trim();
+    if (q) logEvent("search_typed", { query:q, length:q.length });
+    decideView();
+    render();
+  }, 120);
+}
+function sourceForInput(inp){
+  if (inp === el.heroInput) return "hero";
+  if (inp === el.sheetInput) return S.entry === "hero" ? "hero" : "mobile_nav_icon";
+  return "nav";
+}
+
+/* ---------- submit ---------- */
+function submit(raw, trigger){
+  const q = String(raw || "").trim();
+  if (!q) return;
+  clearTimeout(deb);
+  S.query = q; S.qTokens = tokenize(q);
+  syncInputs(q);
+  if (detectLoginIntent(q)){
+    logEvent("login_shortcut_clicked", { query:q, via:trigger });
+    goLogin();
+    return;
+  }
+  pushRecent(q);
+  const uni = detectUniversity(q);
+  const dom = uni ? null : detectDomain(q);
+  let base;
+  if (uni) base = PROGRAMS.filter(p => p.university === uni);
+  else if (dom) base = domainPrograms(dom);
+  else base = searchPrograms(q).map(m => m.p);
+  S.dirty = false;
+  S.ctx = { query:q, domain:dom, university:uni };
+  if (!base.length){
+    logEvent("search_submitted", { query:q, trigger, results_count:0, matched_domain:null, matched_university:null });
+    logEvent("no_result_search", { query:q });
+    if (S.resultsMode === "redirect"){ S.base = []; doRedirect(); return; }
+    S.view = "no_results";
+    if (!S.open) openOverlay(currentSource(), true);
+    else render();
+    return;
+  }
+  S.base = base;
+  logEvent("search_submitted", { query:q, trigger, results_count:base.length, matched_domain:dom, matched_university:uni });
+  if (S.resultsMode === "redirect"){ doRedirect(); return; }
+  S.view = "results";
+  if (!S.open) openOverlay(currentSource(), true);
+  else render();
+}
+function goLogin(){
+  showToast("Navigating to <b>Olympus login</b> — my.mygreatlearning.com");
+  S.dirty = false;
+  closeOverlay();
+}
+
+/* ---------- redirect mode: full-page results (today’s flow) ---------- */
+function doRedirect(){
+  closeOverlay();
+  const { query, domain, university } = S.ctx;
+  const items = S.base;
+  let inner;
+  if (!items.length){
+    /* no-match page: never a dead end — domains → popular programs → advisor */
+    inner = `
+      <div class="rp-crumb">Home &nbsp;/&nbsp; <b>Search</b></div>
+      <h1>We couldn’t find “${esc(query)}”</h1>
+      <p class="rp-sub">Explore by domain instead — or jump straight into a popular program.</p>
+      <div class="chips">${domainChipsHTML("rp-domain")}</div>
+      <h2 class="rp-sec">Popular programs</h2>
+      <div class="rp-grid">${popularPrograms(4).map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
+      <div class="adv-banner">
+        <div class="ab-txt"><b>Not sure where to start?</b><span>Talk to a program advisor — free 15-minute call, we reply within one business day.</span></div>
+        <button class="btn-cta ab-cta" data-action="rp-advisor">TALK TO AN ADVISOR ${IC.arrow}</button>
+      </div>`;
+  } else {
+    const title = university ? `${university} Programs` : domain ? `${domain} Programs` : `Results for “${query}”`;
+    inner = `
+      <div class="rp-crumb">Home &nbsp;/&nbsp; <b>${esc(title)}</b></div>
+      <h1>${esc(title)}</h1>
+      <p class="rp-sub">${items.length} program${items.length === 1 ? "" : "s"}</p>
+      <div class="rp-grid">${items.map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
+      <div class="adv-banner">
+        <div class="ab-txt"><b>Explore more programs</b><span>Browse every domain and university on the Great Learning homepage.</span></div>
+        <button class="btn-cta ab-cta" data-action="rp-home">EXPLORE MORE PROGRAMS ${IC.arrow}</button>
+      </div>`;
+  }
+  el.redirect.innerHTML = `<div class="rp-inner">${inner}</div>`;
+  syncInputs("");
+  document.body.classList.add("redirected");
+  el.scroller.scrollTop = 0;
+}
+
+/* ---------- overlay event delegation ---------- */
+function onOverlayClick(e){
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const a = btn.dataset.action;
+  if (a === "trend"){
+    logEvent("trending_chip_clicked", { chip:btn.dataset.chip, position:+btn.dataset.pos });
+    submit(btn.dataset.chip, "chip");
+  } else if (a === "ta"){
+    const p = byId(btn.dataset.id);
+    logEvent("typeahead_result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, query:S.query });
+    navigateToProgram(p);
+  } else if (a === "pop" || a === "res"){
+    const p = byId(btn.dataset.id);
+    logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:a === "pop" ? "popular" : "results", query:S.ctx.query || S.query });
+    navigateToProgram(p);
+  } else if (a === "rp"){
+    navigateToProgram(byId(btn.dataset.id)); /* off-search click: intentionally NO event — measurement lost on redirect */
+  } else if (a === "rp-domain"){
+    const d = btn.dataset.domain;
+    S.ctx = { query:d, domain:d, university:null };
+    S.base = domainPrograms(d);
+    doRedirect();
+  } else if (a === "rp-advisor"){
+    showToast("Navigating to <b>Talk to a program advisor</b> — scheduling");
+  } else if (a === "rp-home"){
+    document.body.classList.remove("redirected");
+    el.scroller.scrollTop = 0;
+    showToast("Navigating to <b>Great Learning homepage</b> — all programs");
+  } else if (a === "login"){
+    logEvent("login_shortcut_clicked", { query:S.query, via:"typeahead" });
+    goLogin();
+  } else if (a === "see-all"){
+    submit(S.query, "button");
+  } else if (a === "suggest"){
+    logEvent("suggestion_clicked", { suggestion:btn.dataset.q, position:+btn.dataset.pos, query:S.query });
+    submit(btn.dataset.q, "suggestion");
+  } else if (a === "recent"){
+    logEvent("recent_search_clicked", { query:btn.dataset.q, position:+btn.dataset.pos });
+    submit(btn.dataset.q, "recent");
+  } else if (a === "keep"){
+    const p = byId(btn.dataset.id);
+    logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:"keep_exploring", query:"" });
+    navigateToProgram(p);
+  } else if (a === "domchip"){
+    submit(btn.dataset.domain, "domain_chip");
+  } else if (a === "explore"){
+    logEvent("explore_domain_clicked", { domain:btn.dataset.domain, query:S.ctx.query });
+    showToast(`Navigating to domain page: <b>${esc(btn.dataset.domain)}</b>`);
+    S.dirty = false;
+    closeOverlay();
+  } else if (a === "advisor"){
+    logEvent("advisor_cta_clicked", { query:S.query });
+    showToast("Navigating to <b>Talk to a program advisor</b> — scheduling");
+    S.dirty = false;
+    closeOverlay();
+  }
+}
+function onOverlayHover(e){
+  const opt = e.target.closest("[data-opt]");
+  if (!opt) return;
+  const i = S.options.indexOf(opt);
+  if (i >= 0 && i !== S.activeIndex) setActive(i, false);
+}
+[el.panel, el.sheetBody].forEach(root => {
+  root.addEventListener("click", onOverlayClick);
+  root.addEventListener("mouseover", onOverlayHover);
+});
+el.redirect.addEventListener("click", onOverlayClick);
+
+/* ---------- keyboard ---------- */
+function onSearchKey(e){
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    if (!S.open){ openOverlay(sourceForInput(e.target)); return; }
+    if (!S.options.length) return;
+    let i = S.activeIndex + (e.key === "ArrowDown" ? 1 : -1);
+    if (i < 0) i = S.options.length - 1;
+    if (i >= S.options.length) i = 0;
+    setActive(i, true);
+  } else if (e.key === "Enter"){
+    e.preventDefault();
+    if (S.open && S.activeIndex >= 0 && S.options[S.activeIndex]) S.options[S.activeIndex].click();
+    else submit(e.target.value, "enter");
+  } else if (e.key === "Escape"){
+    e.preventDefault();
+    closeOverlay();
+  }
+}
+[el.navInput, el.heroInput, el.sheetInput].forEach(i => {
+  i.addEventListener("input", handleInput);
+  i.addEventListener("keydown", onSearchKey);
+});
+[el.navInput, el.heroInput].forEach(i => i.addEventListener("focus", () => { if (!S.open) openOverlay(sourceForInput(i)); }));
+document.addEventListener("keydown", e => {
+  const tag = (document.activeElement || {}).tagName;
+  if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA"){
+    e.preventDefault();
+    if (isMobile()) openOverlay(currentSource());
+    else activeInput().focus();
+  } else if (e.key === "Escape" && S.open){
+    closeOverlay();
+  }
+});
+
+/* field chrome: wrapper click focuses, clear buttons, go buttons */
+[el.navSearch, el.heroSearch].forEach(w => w.addEventListener("click", e => {
+  if (e.target.closest("[data-clear],[data-go]")) return;
+  const inp = w.querySelector("input");
+  inp.focus();
+  if (!S.open) openOverlay(sourceForInput(inp));
+}));
+$$("[data-clear]").forEach(b => b.addEventListener("click", e => {
+  e.stopPropagation();
+  const inp = b.closest(".gl-search,.hero-search,.sheet-field").querySelector("input");
+  inp.value = "";
+  inp.dispatchEvent(new Event("input", { bubbles:true }));
+  inp.focus();
+}));
+$$("[data-go]").forEach(b => b.addEventListener("click", e => {
+  e.stopPropagation();
+  submit(activeInput().value || S.query, "button");
+}));
+$("#mSearchBtn").addEventListener("click", () => openOverlay("mobile_nav_icon"));
+$("#sheetBack").addEventListener("click", () => closeOverlay());
+el.dim.addEventListener("click", () => closeOverlay());
+
+/* ---------- rotating placeholder (config-driven; paused on focus; static under reduced motion) ---------- */
+let phIdx = 0;
+function phSet(text, animate){
+  $$(".ph-text").forEach(n => {
+    if (!animate){ n.textContent = text; return; }
+    n.classList.add("out");
+    setTimeout(() => {
+      n.textContent = text;
+      n.classList.remove("out");
+      n.classList.add("in");
+      requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove("in")));
+    }, 190);
+  });
+}
+phSet(PLACEHOLDERS[0], false);
+if (!RM){
+  setInterval(() => {
+    if (document.hidden || S.open) return;
+    const focused = document.activeElement === el.navInput || document.activeElement === el.heroInput;
+    const hasValue = el.navInput.value || el.heroInput.value;
+    if (focused || hasValue) return;
+    phIdx = (phIdx + 1) % PLACEHOLDERS.length;
+    phSet(PLACEHOLDERS[phIdx], true);
+  }, 3400);
+}
+
+/* ---------- shell interactions ---------- */
+$$("[data-shell]").forEach(n => n.addEventListener("click", e => {
+  e.preventDefault();
+  showToast(`Static demo — <b>${esc(n.dataset.shell)}</b> is outside this prototype’s scope`);
+}));
+const more = $("#navMore");
+more.querySelector("button").addEventListener("click", e => {
+  e.stopPropagation();
+  const open = more.classList.toggle("open");
+  more.querySelector("button").setAttribute("aria-expanded", open);
+});
+document.addEventListener("click", e => { if (!more.contains(e.target)) more.classList.remove("open"); });
+let dotIdx = 1;
+function setDot(i){
+  dotIdx = ((i % 3) + 3) % 3;
+  $$(".hero-dots i").forEach((d,j) => d.classList.toggle("on", j === dotIdx));
+}
+$$("[data-carousel]").forEach(b => b.addEventListener("click", () => setDot(dotIdx + (+b.dataset.carousel))));
+$$(".hero-dots i").forEach((d,j) => d.addEventListener("click", () => setDot(j)));
+el.chat.addEventListener("click", () => showToast("The AI advisor stays reachable — the search overlay never covers it (PRD guardrail)"));
+el.scroller.addEventListener("scroll", () => {
+  el.nav.classList.toggle("scrolled", el.scroller.scrollTop > 4);
+});
+window.addEventListener("resize", () => { if (S.open && !isMobile()) positionPanel(); });
+
+/* ---------- below-the-fold domain cards ---------- */
+const FOLD_DOMAINS = ["AI & Machine Learning","Data Science & Business Analytics","Generative AI","Cybersecurity"];
+$("#domGrid").innerHTML = FOLD_DOMAINS.map(name => {
+  const d = DOMAINS.find(x => x.name === name);
+  const n = domainPrograms(name).length;
+  return `<button class="dom-card" data-fold="${esc(name)}">
+    <span class="dom-thumb" style="background:${d.grad}"><span class="glyph">${esc(name[0])}</span><span class="cnt">${n} programs</span></span>
+    <span class="dom-body"><h3>${esc(name)}</h3><span class="go">Explore programs ${IC.arrow}</span></span>
+  </button>`;
+}).join("");
+$$("[data-fold]").forEach(b => b.addEventListener("click", () =>
+  showToast(`Navigating to domain page: <b>${esc(b.dataset.fold)}</b> (existing homepage path)`)
+));
+
+/* ---------- event log chrome ---------- */
+$("#elogHead").addEventListener("click", () => $("#elog").classList.toggle("open"));
+$("#elogClear").addEventListener("click", e => {
+  e.stopPropagation();
+  elog.n = 0; elog.count.textContent = "0";
+  elog.last.textContent = "cleared";
+  elog.list.innerHTML = '<div class="el-empty">// cleared — interact with the search to see events fire.</div>';
+});
+
+/* ---------- demo drawer ---------- */
+$("#drawerMin").addEventListener("click", () => $("#drawer").classList.add("min"));
+$("#drawerPill").addEventListener("click", () => $("#drawer").classList.remove("min"));
+function setSeg(segId, attr, val){
+  $$("#" + segId + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === val ? "true" : "false"));
+}
+function setViewport(v){
+  if (v === S.viewport) return;
+  closeOverlay();
+  S.viewport = v;
+  document.body.classList.toggle("vp-mobile", v === "mobile");
+  document.body.classList.toggle("vp-desktop", v === "desktop");
+  setSeg("segView","view",v);
+  logEvent("search_impression", { placement:S.entry, reason:"viewport_change" });
+}
+function setResultsMode(m){
+  if (m === S.resultsMode) return;
+  S.resultsMode = m;
+  document.body.classList.remove("redirected");
+  setSeg("segResults","results",m);
+}
+$$("#segView button").forEach(b => b.addEventListener("click", () => setViewport(b.dataset.view)));
+$$("#segResults button").forEach(b => b.addEventListener("click", () => setResultsMode(b.dataset.results)));
+$("#wipeHistory").addEventListener("click", () => {
+  recentSearches = []; viewedPrograms = [];
+  saveList("gl_recent_searches", []); saveList("gl_viewed_programs", []);
+  if (S.open && S.view === "trending") render();
+  showToast("Search history cleared — the panel now opens in the first-time-visitor state");
+});
+
+/* simulated char-by-char typing (instant under reduced motion) */
+let simRunning = false;
+async function typeSim(text){
+  if (simRunning) return;
+  simRunning = true;
+  const inp = activeInput();
+  if (!isMobile()) inp.focus();
+  if (RM){
+    inp.value = text;
+    inp.dispatchEvent(new Event("input", { bubbles:true }));
+    simRunning = false;
+    return;
+  }
+  inp.value = "";
+  for (let i = 1; i <= text.length; i++){
+    inp.value = text.slice(0, i);
+    inp.dispatchEvent(new Event("input", { bubbles:true }));
+    await new Promise(r => setTimeout(r, 30 + ((i * 7) % 30)));
+  }
+  simRunning = false;
+}
+async function jump(n){
+  if (simRunning) return;
+  document.body.classList.remove("redirected");
+  closeOverlay();
+  syncInputs("");
+  S.query = "";
+  el.scroller.scrollTop = 0;
+  openOverlay(currentSource());
+  switch (n){
+    case 1: break;
+    case 2: await typeSim("jon hopkins agentic"); break;
+    case 3: await typeSim("underwater basket weaving"); break;
+    case 4: submit("data science", "demo"); break;
+    case 5: submit("quantum knitting", "demo"); break;
+    case 6: await typeSim("olympus"); break;
+    case 7: submit("MIT", "demo"); break;
+  }
+}
+$$("[data-jump]").forEach(b => b.addEventListener("click", () => jump(+b.dataset.jump)));
+
+/* ---------- init ---------- */
+logEvent("search_impression", { placement:S.entry, reason:"page_load" });
+</script>
+</body>
+</html>
