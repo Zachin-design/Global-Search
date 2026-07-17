@@ -46,17 +46,10 @@ img,svg{display:block}
 /* ================================================================
    Stage / device frame (demo viewport simulation)
 ================================================================ */
-#stage{position:fixed;inset:0 0 38px 0;display:flex;justify-content:center;align-items:stretch;background:#fff;transition:background .3s var(--ease)}
-body.vp-mobile #stage{background:radial-gradient(1100px 720px at 50% -8%,#20304F 0%,#0C1120 62%);align-items:center;padding:26px 16px 30px}
-#device{position:relative;width:100%;height:100%;transition:none}
-body.vp-mobile #device{width:390px;max-width:100%;height:min(818px,100%);flex:none;border-radius:47px;border:11px solid #0A0E16;box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 0 1.5px #33405E,0 2px 0 1.5px #1A2338 inset;background:#000}
+#stage{position:fixed;inset:0 0 38px 0;display:flex;justify-content:center;align-items:stretch;background:#fff}
+#device{position:relative;width:100%;height:100%}
 #screen{position:relative;width:100%;height:100%;background:#fff;overflow:hidden;container-type:inline-size;container-name:screen}
-body.vp-mobile #screen{border-radius:36px}
 #scroller{height:100%;overflow-y:auto;overflow-x:hidden}
-/* fake iOS status bar — mobile frame only */
-#statusbar{display:none;position:absolute;top:0;left:0;right:0;height:30px;z-index:58;align-items:center;justify-content:space-between;padding:0 26px;background:#fff;font:600 12.5px/1 var(--sans);color:#0B1220;pointer-events:none}
-#statusbar .sb-pill{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:106px;height:19px;border-radius:11px;background:#0A0E16}
-#statusbar .sb-right{display:flex;align-items:center;gap:5px}
 
 /* ================================================================
    Nav
@@ -70,9 +63,9 @@ body.vp-mobile #screen{border-radius:36px}
 .btn-solid{background:var(--blue);color:#fff}
 .btn-solid:hover{background:var(--blue-deep)}
 .btn-solid:active{transform:translateY(1px)}
-.btn-ghost{background:var(--field);color:var(--blue);font-weight:600;letter-spacing:.06em}
+.btn-ghost{background:var(--field);color:var(--blue);font-weight:600}
 .btn-ghost:hover{background:#E7EBF2}
-.btn-cta{font:600 13.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;height:52px;padding:0 26px;border-radius:10px;background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(43,108,246,.28);display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.btn-cta{font:600 15px/1 var(--sans);height:52px;padding:0 26px;border-radius:10px;background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(43,108,246,.28);display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .btn-cta:hover{background:var(--blue-deep);box-shadow:0 10px 24px rgba(43,108,246,.34)}
 .btn-cta:active{transform:translateY(1px)}
 .nav-links{display:flex;align-items:center;gap:26px;margin-left:auto}
@@ -105,12 +98,9 @@ body.vp-mobile #screen{border-radius:36px}
 body.overlay-open .gl-search.src-active,.gl-search:focus-within{width:440px;border-color:var(--blue);box-shadow:0 0 0 4px rgba(43,108,246,.13)}
 .gl-search .s-icon{color:var(--meta);flex:none}
 .gl-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:500 14px/1 var(--sans);color:var(--ink);position:relative;z-index:2}
-.gl-search .slash{flex:none;font:600 11px/1 var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:var(--soft)}
-.gl-search:focus-within .slash{display:none}
 .gl-clear{display:none;flex:none;width:22px;height:22px;border-radius:50%;color:var(--meta);align-items:center;justify-content:center}
 .gl-clear:hover{background:var(--field);color:var(--ink)}
 .gl-search.has-value .gl-clear{display:flex}
-.gl-search.has-value .slash{display:none}
 /* rotating placeholder */
 .ph{position:absolute;left:33px;right:34px;top:50%;transform:translateY(-50%);pointer-events:none;overflow:hidden;z-index:1}
 .ph-text{display:block;font:500 14px/1.3 var(--sans);color:var(--meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .18s ease,transform .18s var(--ease)}
@@ -166,7 +156,7 @@ body.overlay-open .hero-search-slot{z-index:var(--z-lift)}
 .hero-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 16px/1 var(--sans);position:relative;z-index:2}
 .hero-search .ph{left:52px;right:120px}
 .hero-search .ph-text{font-size:16px}
-.hs-go{flex:none;height:42px;padding:0 20px;border-radius:10px;background:var(--blue);color:#fff;font:600 13px/1 var(--sans);letter-spacing:.1em}
+.hs-go{flex:none;height:42px;padding:0 20px;border-radius:10px;background:var(--blue);color:#fff;font:600 14px/1 var(--sans)}
 .hs-go:hover{background:var(--blue-deep)}
 
 /* ================================================================
@@ -207,14 +197,10 @@ body.overlay-open #dim{opacity:1;pointer-events:auto}
 .ov-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .ov-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);background:var(--soft);padding:10px 18px;min-height:44px}
 .ov-foot:empty{display:none}
-.foot-keys{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--sans);color:var(--meta)}
-.foot-keys kbd{font:600 10.5px/1 var(--mono);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:3px 5px;background:#fff;color:var(--body)}
 .see-all{font:600 13px/1.2 var(--sans);color:var(--blue);display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;text-align:right}
 .see-all:hover{background:var(--blue-50)}
 .see-all.pulse{animation:hintpulse 1.6s var(--ease) 2}
 @keyframes hintpulse{0%,100%{background:transparent}35%{background:var(--blue-50);box-shadow:0 0 0 4px rgba(43,108,246,.10)}}
-.explore-domain{font:600 13.5px/1.2 var(--sans);color:var(--blue);display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:8px}
-.explore-domain:hover{background:var(--blue-50)}
 .foot-label{font:500 12.5px/1.4 var(--sans);color:var(--meta)}
 
 /* ================================================================
@@ -292,46 +278,15 @@ body.overlay-open #dim{opacity:1;pointer-events:auto}
 .pc-uni small{display:block;font:500 11px/1.3 var(--sans);color:var(--meta);margin-top:1px}
 .pc-name{font:600 14.5px/1.4 var(--sans);color:#25324A;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .pc-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font:500 12px/1.3 var(--sans);color:var(--meta)}
-.pc-meta .dm{color:var(--blue);background:var(--blue-50);border-radius:6px;padding:3px 7px;font-weight:600}
-.pc-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;margin-top:auto;border-radius:9px;background:var(--blue);color:#fff;font:600 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;transition:background .15s var(--ease),box-shadow .15s var(--ease)}
+.pc-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:42px;margin-top:auto;border-radius:9px;background:var(--blue);color:#fff;font:600 14px/1 var(--sans);transition:background .15s var(--ease),box-shadow .15s var(--ease)}
 .pcard:hover .pc-cta{background:var(--blue-deep);box-shadow:0 6px 14px rgba(43,108,246,.3)}
 
-/* ================================================================
-   State: results (filters + grid)
-================================================================ */
-.res-head{display:flex;align-items:baseline;gap:10px;padding:18px 22px 2px;flex-wrap:wrap}
-.res-head h3{font:600 16.5px/1.35 var(--disp)}
-.res-head h3 q{quotes:"“" "”"}
-.res-count{font:500 13px/1.2 var(--sans);color:var(--meta)}
-.relax-note{display:flex;align-items:flex-start;gap:10px;margin:12px 22px 0;padding:10px 14px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber-ink);border-radius:10px;font:500 13px/1.45 var(--sans)}
-.relax-note svg{flex:none;margin-top:1px}
-.filters{display:flex;flex-direction:column;gap:9px;padding:14px 22px 4px}
-.f-row{display:flex;align-items:flex-start;gap:12px}
-.f-lab{flex:none;width:82px;padding-top:7px;font:700 10.5px/1.2 var(--sans);letter-spacing:.13em;color:var(--meta)}
-.f-chips{display:flex;flex-wrap:wrap;gap:7px}
-.fchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;font:500 12.5px/1 var(--sans);color:#344054;transition:all .13s var(--ease)}
-.fchip .fc-n{font-weight:400;color:var(--faint)}
-.fchip:hover{border-color:var(--blue);color:var(--blue)}
-.fchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-.fchip[aria-pressed="true"] .fc-n{color:rgba(255,255,255,.75)}
-.fchip.zero{color:var(--faint);border-style:dashed}
-.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:12px;padding:14px 18px 18px}
-
-/* ================================================================
-   State: no results
-================================================================ */
-.nores{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 30px 6px}
-.nores-ic{width:62px;height:62px;border-radius:50%;background:var(--field);display:flex;align-items:center;justify-content:center;color:var(--meta)}
-.nores h3{margin-top:16px;font:600 18px/1.4 var(--disp);color:var(--ink);max-width:30ch;overflow-wrap:anywhere}
-.nores h3 q{quotes:"“" "”"}
-.nores p{margin-top:6px;font:400 14px/1.6 var(--sans);color:var(--body);max-width:44ch}
-.nores .chips{justify-content:center;margin-top:16px}
-/* advisor / explore-more banner — shared by the panel no-match state and the redirect page */
+/* advisor / explore-more banner (results page) */
 .adv-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 20px 20px;padding:16px 20px;background:var(--blue-50);border:1px solid var(--blue-border);border-radius:12px}
 .ab-txt{flex:1;min-width:230px}
 .ab-txt b{display:block;font:600 15px/1.35 var(--disp);color:var(--ink)}
 .ab-txt span{display:block;margin-top:3px;font:400 13px/1.5 var(--sans);color:var(--body)}
-.ab-cta{height:46px;padding:0 20px;font-size:12px;flex:none}
+.ab-cta{height:46px;padding:0 20px;font-size:14px;flex:none}
 
 /* ================================================================
    Mobile full-screen sheet
@@ -341,7 +296,6 @@ body.overlay-open #dim{opacity:1;pointer-events:auto}
 #sheet.show.instant{animation:none}
 @keyframes sheetin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .sheet-head{flex:none;display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--line)}
-body.vp-mobile .sheet-head{padding-top:40px}
 .sheet-back{flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .sheet-back:hover{background:var(--field)}
 .sheet-field{flex:1;display:flex;align-items:center;gap:9px;height:44px;padding:0 6px 0 13px;background:var(--field);border-radius:12px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
@@ -380,47 +334,15 @@ body.redirected #page{display:none}
 .rp-inner{max-width:1180px;margin:0 auto;padding:34px 28px 60px}
 .rp-crumb{font:500 12.5px/1 var(--sans);color:var(--meta)}
 .rp-crumb b{color:var(--ink);font-weight:600}
+.rp-crumb button{font:inherit;color:var(--meta)}
+.rp-crumb button:hover{color:var(--blue);text-decoration:underline}
 .rp-inner h1{margin-top:14px;font:700 34px/1.25 var(--disp);letter-spacing:-.01em}
 .rp-sub{margin-top:8px;color:var(--body);font-size:15px}
-.rp-back{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font:600 13.5px/1 var(--sans);color:var(--blue);padding:9px 13px;border:1.5px solid var(--blue-border);border-radius:9px}
-.rp-back:hover{background:var(--blue-50)}
 .rp-grid{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
 .rp-sec{margin:34px 0 0;font:600 21px/1.3 var(--disp);color:var(--ink)}
 .rp-sec + .rp-grid{margin-top:16px}
 .rp-inner .chips{margin-top:18px;justify-content:flex-start}
 .rp-inner .adv-banner{margin:34px 0 0;padding:20px 24px}
-
-/* ================================================================
-   Demo drawer (bottom-left, real viewport)
-================================================================ */
-#drawer{position:fixed;left:14px;bottom:50px;z-index:80;width:312px;font-family:var(--sans)}
-#drawer .dr-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);overflow:hidden}
-#drawer.min .dr-card{display:none}
-.dr-pill{display:none;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:20px;background:var(--navy);color:#fff;font:600 13px/1 var(--sans);box-shadow:var(--sh-lg)}
-#drawer.min .dr-pill{display:inline-flex}
-.dr-head{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
-.dr-head b{font:700 13px/1.2 var(--sans)}
-.dr-head span{font:500 11px/1.2 var(--sans);color:var(--meta)}
-.dr-min{margin-left:auto;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--meta)}
-.dr-min:hover{background:var(--field);color:var(--ink)}
-.dr-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:13px;max-height:min(58vh,520px);overflow-y:auto}
-.dr-sec label{display:block;font:700 10.5px/1 var(--sans);letter-spacing:.12em;color:var(--meta);margin-bottom:7px}
-.seg{display:flex;background:var(--field);border-radius:9px;padding:3px;gap:3px}
-.seg button{flex:1;height:30px;border-radius:7px;font:600 12px/1 var(--sans);color:var(--body);transition:all .14s var(--ease)}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--sh-sm)}
-.seg button[aria-pressed="true"].rec{color:var(--blue)}
-.seg .rec-star{color:#F5B722;margin-left:3px}
-.dr-note{font:400 10.5px/1.5 var(--sans);color:var(--faint);margin-top:6px}
-.jumps{display:flex;flex-direction:column;gap:5px}
-.jump{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:left;transition:all .13s}
-.jump:hover{border-color:var(--blue);background:var(--blue-50)}
-.jump .jn{flex:none;width:20px;height:20px;border-radius:6px;background:var(--field);color:var(--body);font:700 11px/1 var(--mono);display:flex;align-items:center;justify-content:center}
-.jump:hover .jn{background:var(--blue);color:#fff}
-.jump .jt{font:600 12px/1.25 var(--sans);color:var(--ink)}
-.jump .jt small{display:block;font:400 10.5px/1.3 var(--sans);color:var(--meta);margin-top:1px}
-.dr-wipe{width:100%;height:34px;border:1px solid var(--line-strong);border-radius:9px;font:600 12px/1 var(--sans);color:var(--body);transition:all .13s}
-.dr-wipe:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-50)}
 
 /* ================================================================
    Event log (bottom edge, terminal-styled, real viewport)
@@ -452,15 +374,29 @@ body.redirected #page{display:none}
 .el-empty{padding:16px;color:#3E4E6E;font:400 11.5px/1.6 var(--mono)}
 
 /* ================================================================
-   Container queries: narrow-desktop nav, then mobile layout
+   Container queries: narrow-desktop nav → tablet → mobile layout
 ================================================================ */
 @container screen (max-width: 1219px){
   .nav-link{display:none}
 }
+/* tablet: nav search flexes into remaining space */
+@container screen (min-width: 720px) and (max-width: 1023px){
+  .gl-search{width:auto;flex:1;min-width:130px}
+  body.overlay-open .gl-search.src-active,.gl-search:focus-within{width:auto}
+}
+/* tablet: hero stacks, copy centered, visual below */
+@container screen (min-width: 720px) and (max-width: 1099px){
+  .hero-inner{grid-template-columns:1fr;gap:36px;padding:48px 40px 24px;text-align:center}
+  .hero-copy{max-width:620px;margin:0 auto}
+  .hero h1{font-size:42px}
+  .hero-sub{margin-left:auto;margin-right:auto}
+  .hero-cta-row{justify-content:center}
+  .hero-visual{width:100%;max-width:620px;height:300px;margin:0 auto}
+  .hero-arrow{display:none}
+  .hero-search{margin:0 auto}
+  .domains{padding:56px 40px 66px}
+}
 @container screen (max-width: 719px){
-  #statusbar{display:flex}
-  #scroller{padding-top:30px}
-  .nav{top:30px}
   .nav-inner{height:58px;padding:0 14px;gap:10px}
   .brand-word{font-size:13px}
   .brand svg{width:28px;height:28px}
@@ -491,12 +427,7 @@ body.redirected #page{display:none}
   .sf-links{margin-left:0}
   #chatFab{right:16px;bottom:16px;width:52px;height:52px}
   #toast{bottom:84px;max-width:92%}
-  .res-head{padding:16px 16px 2px}
-  .filters{padding:12px 16px 4px}
-  .f-row{flex-direction:column;gap:6px}
-  .f-lab{width:auto;padding-top:0}
-  .card-grid,.res-grid{padding:12px 14px 16px}
-  .relax-note{margin:10px 16px 0}
+  .card-grid{padding:12px 14px 16px}
   .pop-head{padding:16px 16px 4px}
   .ov-pad{padding:18px 16px}
   .rp-banner{padding:12px 16px}
@@ -505,12 +436,8 @@ body.redirected #page{display:none}
 }
 
 /* ================================================================
-   Real-viewport fallbacks + reduced motion
+   Reduced motion
 ================================================================ */
-@media (max-width:560px){
-  #drawer{width:calc(100vw - 28px)}
-  body:not(.vp-mobile) #stage{bottom:38px}
-}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   #chatFab::before{display:none}
@@ -518,21 +445,10 @@ body.redirected #page{display:none}
 }
 </style>
 </head>
-<body class="vp-desktop entry-nav">
+<body class="entry-nav">
 <div id="stage">
  <div id="device">
   <div id="screen">
-
-   <!-- fake status bar (mobile frame illusion) -->
-   <div id="statusbar" aria-hidden="true">
-     <span>9:41</span>
-     <span class="sb-pill"></span>
-     <span class="sb-right">
-       <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2" width="3" height="9" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
-       <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".8" y=".8" width="19.4" height="10.4" rx="3" stroke="currentColor" opacity=".4" stroke-width="1"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.6" fill="currentColor"/><path d="M22.6 4v4c1-.35 1.4-1.1 1.4-2s-.4-1.65-1.4-2z" fill="currentColor" opacity=".4"/></svg>
-     </span>
-   </div>
-
    <div id="scroller">
     <!-- ===================== NAV ===================== -->
     <header class="nav" id="siteNav">
@@ -557,7 +473,6 @@ body.redirected #page{display:none}
           <button class="gl-clear" data-clear tabindex="-1" aria-label="Clear search">
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </button>
-          <kbd class="slash" aria-hidden="true">/</kbd>
         </div>
 
         <div class="nav-links">
@@ -575,7 +490,7 @@ body.redirected #page{display:none}
               <a href="#" role="menuitem" data-shell="Blog">Blog</a>
             </div>
           </div>
-          <button class="btn btn-ghost btn-login" data-shell="Login">LOGIN</button>
+          <button class="btn btn-ghost btn-login" data-shell="Login">Login</button>
         </div>
 
         <!-- mobile controls: Programs · search icon · hamburger -->
@@ -611,12 +526,12 @@ body.redirected #page{display:none}
                 <svg class="s-icon" width="19" height="19" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                 <input id="heroInput" type="text" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-controls="optList" aria-autocomplete="list" aria-label="Search programs, universities and skills" autocomplete="off" autocorrect="off" spellcheck="false">
                 <span class="ph" aria-hidden="true"><span class="ph-text"></span></span>
-                <button class="hs-go" data-go>SEARCH</button>
+                <button class="hs-go" data-go>Search</button>
               </div>
             </div>
             <div class="hero-cta-row">
               <button class="btn-cta" data-shell="Discover AI Programs">
-                DISCOVER AI PROGRAMS
+                Discover AI Programs
                 <svg width="15" height="12" viewBox="0 0 16 14" fill="none"><path d="M9 1l6 6-6 6M15 7H1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
@@ -692,7 +607,7 @@ body.redirected #page{display:none}
    <!-- AI chat entry — search must never occlude this (PRD §6) -->
    <button id="chatFab" aria-label="AI advisor chat">
      <svg width="25" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 6.6 3 11c0 2.5 1.3 4.7 3.4 6.1-.1 1-.5 2.1-1.4 3 1.8-.1 3.3-.7 4.4-1.4.8.2 1.7.3 2.6.3 5 0 9-3.6 9-8s-4-8-9-8z" fill="currentColor"/><circle cx="8.5" cy="11" r="1.15" fill="#2B6CF6"/><circle cx="12" cy="11" r="1.15" fill="#2B6CF6"/><circle cx="15.5" cy="11" r="1.15" fill="#2B6CF6"/></svg>
-     <span class="fab-tip">AI advisor — the overlay never covers this</span>
+     <span class="fab-tip">Chat with our AI advisor</span>
    </button>
 
    <div id="toast" role="status" aria-live="polite"></div>
@@ -700,57 +615,6 @@ body.redirected #page{display:none}
   </div><!-- /screen -->
  </div><!-- /device -->
 </div><!-- /stage -->
-
-<!-- ===================== DEMO DRAWER ===================== -->
-<aside id="drawer" class="min" aria-label="Demo controls">
-  <button class="dr-pill" id="drawerPill">
-    <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v2.2M7 10.8V13M1 7h2.2M10.8 7H13M2.8 2.8l1.5 1.5M9.7 9.7l1.5 1.5M11.2 2.8L9.7 4.3M4.3 9.7l-1.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-    Demo controls
-  </button>
-  <div class="dr-card">
-    <div class="dr-head">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v2.2M7 10.8V13M1 7h2.2M10.8 7H13M2.8 2.8l1.5 1.5M9.7 9.7l1.5 1.5M11.2 2.8L9.7 4.3M4.3 9.7l-1.5 1.5" stroke="#2B6CF6" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div><b>Demo controls</b><br><span>for the design review</span></div>
-      <button class="dr-min" id="drawerMin" aria-label="Collapse demo controls">
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <div class="dr-body">
-      <div class="dr-sec">
-        <label>VIEWPORT</label>
-        <div class="seg" id="segView">
-          <button data-view="desktop" aria-pressed="true">Desktop</button>
-          <button data-view="mobile" aria-pressed="false">Mobile 390</button>
-        </div>
-      </div>
-      <div class="dr-sec">
-        <label>RESULTS MODE</label>
-        <div class="seg" id="segResults">
-          <button data-results="inplace" aria-pressed="true" class="rec">In-place<span class="rec-star">★</span></button>
-          <button data-results="redirect" aria-pressed="false">Redirect</button>
-        </div>
-        <div class="dr-note">Redirect reproduces today’s domain-page handoff — watch the search context disappear.</div>
-      </div>
-      <div class="dr-sec">
-        <label>JUMP TO STATE</label>
-        <div class="jumps">
-          <button class="jump" data-jump="1"><span class="jn">1</span><span class="jt">On open, before typing<small>recent searches · keep exploring · trending</small></span></button>
-          <button class="jump" data-jump="2"><span class="jn">2</span><span class="jt">Suggestions + Related Programs<small>types “jon hopkins agentic” (typo-tolerant)</small></span></button>
-          <button class="jump" data-jump="3"><span class="jn">3</span><span class="jt">No typeahead match<small>popular programs fallback</small></span></button>
-          <button class="jump" data-jump="4"><span class="jn">4</span><span class="jt">Results grid<small>submits “data science”</small></span></button>
-          <button class="jump" data-jump="5"><span class="jn">5</span><span class="jt">No results on submit<small>domain chips + advisor CTA</small></span></button>
-          <button class="jump" data-jump="6"><span class="jn">6</span><span class="jt">Login-intent query<small>types “olympus”</small></span></button>
-          <button class="jump" data-jump="7"><span class="jn">7</span><span class="jt">University query<small>submits “MIT” → MIT programs</small></span></button>
-        </div>
-      </div>
-      <div class="dr-sec">
-        <label>DEMO DATA</label>
-        <button class="dr-wipe" id="wipeHistory">Wipe search history</button>
-        <div class="dr-note">Clears “previously searched” and “keep exploring” — the panel opens in the first-time-visitor state until you search again.</div>
-      </div>
-    </div>
-  </div>
-</aside>
 
 <!-- ===================== EVENT LOG ===================== -->
 <aside id="elog" aria-label="Analytics event log">
@@ -1027,10 +891,14 @@ const S = {
   base:[], ctx:{ query:"", domain:null, university:null },
   options:[], activeIndex:-1,
   dirty:false,               /* typed since last submit/click — powers search_abandoned */
-  viewport:"desktop", entry:"nav", resultsMode:"inplace"
+  entry:"nav"
 };
 
 const isMobile = () => el.screen.clientWidth < 720;
+const viewportName = () => {
+  const w = el.screen.clientWidth;
+  return w < 720 ? "mobile" : w < 1024 ? "tablet" : "desktop";
+};
 
 /* ---------- repeat-user memory (session persists via localStorage; P1 in the PRD) ---------- */
 function loadList(key){
@@ -1038,11 +906,8 @@ function loadList(key){
   catch(e){ return null; }
 }
 function saveList(key, list){ try { localStorage.setItem(key, JSON.stringify(list)); } catch(e){} }
-/* seeded on first run so the repeat-user states are visible in the review without priming */
-let recentSearches = loadList("gl_recent_searches");
-if (!recentSearches){ recentSearches = ["agentic ai", "data science"]; saveList("gl_recent_searches", recentSearches); }
-let viewedPrograms = loadList("gl_viewed_programs");
-if (!viewedPrograms){ viewedPrograms = ["gl-jhuagentic"]; saveList("gl_viewed_programs", viewedPrograms); }
+let recentSearches = loadList("gl_recent_searches") || [];
+let viewedPrograms = loadList("gl_viewed_programs") || [];
 function pushRecent(q){
   const nq = q.trim();
   if (!nq) return;
@@ -1131,16 +996,16 @@ const elog = { list: $("#elogScroll"), count: $("#elogCount"), last: $("#elogLas
 const EVENT_COLOR = {
   search_opened:"c-open", search_impression:"c-imp",
   trending_chip_clicked:"c-click", typeahead_result_clicked:"c-click", result_clicked:"c-click",
-  login_shortcut_clicked:"c-click", advisor_cta_clicked:"c-click", explore_domain_clicked:"c-click",
+  login_shortcut_clicked:"c-click", advisor_cta_clicked:"c-click",
   search_typed:"c-type", suggestion_clicked:"c-click", recent_search_clicked:"c-click",
-  search_submitted:"c-sub", filter_applied:"c-sub",
-  no_result_search:"c-warn", search_abandoned:"c-warn", filter_relaxed:"c-warn"
+  search_submitted:"c-sub",
+  no_result_search:"c-warn", search_abandoned:"c-warn"
 };
 function logEvent(name, props){
   const now = new Date();
   const payload = { event:name, properties:{
     distinct_id:"demo_user_001", session_id:SESSION, time:now.toISOString(),
-    viewport:S.viewport, entry_placement:S.entry, results_mode:S.resultsMode,
+    viewport:viewportName(), entry_placement:S.entry, results_mode:"redirect",
     ...(props || {})
   }};
   elog.n++;
@@ -1208,13 +1073,18 @@ function cardHTML(p, action, pos, qTokens){
       ${p.popular ? '<span class="badge-pop">POPULAR</span>' : ""}
     </span>
     <span class="pc-name">${hl(p.program, qTokens)}</span>
-    <span class="pc-meta"><span class="dm">${esc(p.domain)}</span><span>${esc(p.duration)} · ${esc(p.format)}</span></span>
+    <span class="pc-meta"><span>${esc(p.duration)} · ${esc(p.format)}</span></span>
     <span class="pc-cta">View Program ${IC.arrow}</span>
   </button>`;
 }
 function domainChipsHTML(action){
   return DOMAINS.map((d,i) =>
-    `<button class="chip" role="option" data-opt data-action="${action}" data-domain="${esc(d.name)}" data-pos="${i}">${esc(d.name)}</button>`
+    `<button class="chip" data-action="${action}" data-domain="${esc(d.name)}" data-pos="${i}">${esc(d.name)}</button>`
+  ).join("");
+}
+function uniPillsHTML(action){
+  return Object.keys(UNIVERSITIES).map((u,i) =>
+    `<button class="chip" data-action="${action}" data-uni="${esc(u)}" data-pos="${i}">${esc(u)}</button>`
   ).join("");
 }
 
@@ -1252,10 +1122,9 @@ function vTrending(){
         <div class="chips">${chips}</div>
       </div>
       ${firstTimeHTML}
-      <div class="ov-hintline in-sec">Search 1,000+ programs by skill, university or program name — typos are okay.</div>
+      <div class="ov-hintline in-sec">Search programs by skill, university or program name — typos are okay.</div>
     </div>`,
-    foot: isMobile() ? "" :
-      `<div class="foot-keys"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> select</span><span><kbd>Esc</kbd> close</span></div>`,
+    foot:"",
     sr:`Search open. ${recentSearches.length} recent searches, ${viewed.length} recently viewed programs and six trending skills shown.`
   };
 }
@@ -1289,50 +1158,13 @@ function vTypeaheadEmpty(){
       <p>Popular programs learners choose most:</p>
     </div>
     <div class="card-grid" role="listbox" id="optList" aria-label="Popular programs">${cards}</div>`,
-    foot:`<span class="foot-label">Check the spelling, try a broader skill, or press <b>Enter</b> to search everything.</span>`,
+    foot:`<span class="foot-label">Check the spelling or try a broader skill — like a topic, university or program name.</span>`,
     sr:`No direct matches for ${S.query}. Showing 4 popular programs.`
   };
 }
-function vResults(){
-  const shown = S.base;
-  const title = S.ctx.university
-    ? `Programs from <q>${esc(S.ctx.university)}</q>`
-    : `Programs for <q>${esc(S.ctx.query)}</q>`;
-  const exploreDomain = S.ctx.domain || (shown[0] ? shown[0].domain : "AI & Machine Learning");
-  const cards = shown.map((p,i) => cardHTML(p, "res", i, S.qTokens)).join("");
-  return {
-    body:`<div class="res-head"><h3>${title}</h3><span class="res-count">${shown.length} program${shown.length === 1 ? "" : "s"}</span></div>
-      <div class="res-grid" role="listbox" id="optList" aria-label="Program results">${cards}</div>`,
-    foot:`<span class="foot-label">Keep exploring without losing your search</span>
-      <button class="explore-domain" data-action="explore" data-domain="${esc(exploreDomain)}">Explore all of ${esc(exploreDomain)} ${IC.arrow}</button>`,
-    sr:`${shown.length} programs shown for ${S.ctx.query}.`
-  };
-}
-function vNoResults(){
-  const pops = popularPrograms(4).map((p,i) => cardHTML(p, "pop", i, [])).join("");
-  return {
-    body:`<div role="listbox" id="optList" aria-label="No results — explore domains, popular programs or contact an advisor">
-      <div class="nores">
-        <span class="nores-ic">${IC.bigSearch}</span>
-        <h3>We couldn’t find <q>${esc(S.query)}</q></h3>
-        <p>Explore by domain instead — or jump straight into a popular program.</p>
-        <div class="chips">${domainChipsHTML("domchip")}</div>
-      </div>
-      <h3 class="sec-head">Popular programs</h3>
-      <div class="card-grid">${pops}</div>
-      <div class="adv-banner">
-        <div class="ab-txt"><b>Not sure where to start?</b><span>Talk to a program advisor — free 15-minute call, we reply within one business day.</span></div>
-        <button class="btn-cta ab-cta" role="option" data-opt data-action="advisor">TALK TO AN ADVISOR ${IC.arrow}</button>
-      </div>
-    </div>`,
-    foot:"",
-    sr:`No results for ${S.query}. Domain shortcuts, four popular programs and an advisor contact are shown.`
-  };
-}
-
 /* ---------- render ---------- */
 function render(instant){
-  const view = { trending:vTrending, typeahead:vTypeahead, typeahead_empty:vTypeaheadEmpty, results:vResults, no_results:vNoResults }[S.view]();
+  const view = { trending:vTrending, typeahead:vTypeahead, typeahead_empty:vTypeaheadEmpty }[S.view]();
   if (isMobile()){
     el.sheetBody.innerHTML = view.body + (view.foot ? `<div class="ov-foot">${view.foot}</div>` : "");
   } else {
@@ -1384,10 +1216,6 @@ function activeInput(){
   if (isMobile()) return el.sheetInput;
   return S.entry === "hero" ? el.heroInput : el.navInput;
 }
-function currentSource(){
-  if (S.entry === "hero") return "hero";
-  return isMobile() ? "mobile_nav_icon" : "nav";
-}
 function syncInputs(q){
   [el.navInput, el.heroInput, el.sheetInput].forEach(i => { i.value = q; });
   $$(".gl-search,.hero-search,.sheet-field").forEach(w => {
@@ -1411,7 +1239,7 @@ function positionPanel(){
   /* cap height so the panel can never reach the AI chat bubble (PRD §6) */
   el.panel.style.maxHeight = Math.max(220, sr.height - top - 96) + "px";
 }
-function openOverlay(source, keepView){
+function openOverlay(source){
   if (S.open) return;
   S.open = true; S.source = source;
   document.body.classList.add("overlay-open");
@@ -1428,7 +1256,7 @@ function openOverlay(source, keepView){
     positionPanel();
   }
   [el.navInput, el.heroInput, el.sheetInput].forEach(i => i.setAttribute("aria-expanded","true"));
-  if (!keepView) decideView();
+  decideView();
   render();
 }
 function closeOverlay(){
@@ -1503,18 +1331,13 @@ function submit(raw, trigger){
   if (!base.length){
     logEvent("search_submitted", { query:q, trigger, results_count:0, matched_domain:null, matched_university:null });
     logEvent("no_result_search", { query:q });
-    if (S.resultsMode === "redirect"){ S.base = []; doRedirect(); return; }
-    S.view = "no_results";
-    if (!S.open) openOverlay(currentSource(), true);
-    else render();
+    S.base = [];
+    doRedirect();
     return;
   }
   S.base = base;
   logEvent("search_submitted", { query:q, trigger, results_count:base.length, matched_domain:dom, matched_university:uni });
-  if (S.resultsMode === "redirect"){ doRedirect(); return; }
-  S.view = "results";
-  if (!S.open) openOverlay(currentSource(), true);
-  else render();
+  doRedirect();
 }
 function goLogin(){
   showToast("Navigating to <b>Olympus login</b> — my.mygreatlearning.com");
@@ -1522,35 +1345,38 @@ function goLogin(){
   closeOverlay();
 }
 
-/* ---------- redirect mode: full-page results (today’s flow) ---------- */
+/* ---------- search results page (dedicated URL — the SEO asset) ---------- */
 function doRedirect(){
   closeOverlay();
   const { query, domain, university } = S.ctx;
   const items = S.base;
+  const crumbHome = `<button data-action="rp-home">Home</button>`;
   let inner;
   if (!items.length){
-    /* no-match page: never a dead end — domains → popular programs → advisor */
+    /* no-match page: never a dead end — domains → universities → popular programs → advisor */
     inner = `
-      <div class="rp-crumb">Home &nbsp;/&nbsp; <b>Search</b></div>
+      <div class="rp-crumb">${crumbHome} &nbsp;/&nbsp; <b>Search</b></div>
       <h1>We couldn’t find “${esc(query)}”</h1>
-      <p class="rp-sub">Explore by domain instead — or jump straight into a popular program.</p>
-      <div class="chips">${domainChipsHTML("rp-domain")}</div>
+      <p class="rp-sub">Try a different spelling — or start from a domain, a university or a popular program.</p>
+      <div class="chips">${domainChipsHTML("domchip")}</div>
+      <h2 class="rp-sec">Browse by university</h2>
+      <div class="chips">${uniPillsHTML("unichip")}</div>
       <h2 class="rp-sec">Popular programs</h2>
       <div class="rp-grid">${popularPrograms(4).map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
       <div class="adv-banner">
         <div class="ab-txt"><b>Not sure where to start?</b><span>Talk to a program advisor — free 15-minute call, we reply within one business day.</span></div>
-        <button class="btn-cta ab-cta" data-action="rp-advisor">TALK TO AN ADVISOR ${IC.arrow}</button>
+        <button class="btn-cta ab-cta" data-action="rp-advisor">Talk to an Advisor ${IC.arrow}</button>
       </div>`;
   } else {
     const title = university ? `${university} Programs` : domain ? `${domain} Programs` : `Results for “${query}”`;
     inner = `
-      <div class="rp-crumb">Home &nbsp;/&nbsp; <b>${esc(title)}</b></div>
+      <div class="rp-crumb">${crumbHome} &nbsp;/&nbsp; <b>${esc(title)}</b></div>
       <h1>${esc(title)}</h1>
       <p class="rp-sub">${items.length} program${items.length === 1 ? "" : "s"}</p>
       <div class="rp-grid">${items.map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
       <div class="adv-banner">
         <div class="ab-txt"><b>Explore more programs</b><span>Browse every domain and university on the Great Learning homepage.</span></div>
-        <button class="btn-cta ab-cta" data-action="rp-home">EXPLORE MORE PROGRAMS ${IC.arrow}</button>
+        <button class="btn-cta ab-cta" data-action="rp-home">Explore More Programs ${IC.arrow}</button>
       </div>`;
   }
   el.redirect.innerHTML = `<div class="rp-inner">${inner}</div>`;
@@ -1576,13 +1402,11 @@ function onOverlayClick(e){
     logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:a === "pop" ? "popular" : "results", query:S.ctx.query || S.query });
     navigateToProgram(p);
   } else if (a === "rp"){
-    navigateToProgram(byId(btn.dataset.id)); /* off-search click: intentionally NO event — measurement lost on redirect */
-  } else if (a === "rp-domain"){
-    const d = btn.dataset.domain;
-    S.ctx = { query:d, domain:d, university:null };
-    S.base = domainPrograms(d);
-    doRedirect();
+    const p = byId(btn.dataset.id);
+    logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:"results_page", query:S.ctx.query });
+    navigateToProgram(p);
   } else if (a === "rp-advisor"){
+    logEvent("advisor_cta_clicked", { query:S.ctx.query });
     showToast("Navigating to <b>Talk to a program advisor</b> — scheduling");
   } else if (a === "rp-home"){
     document.body.classList.remove("redirected");
@@ -1605,16 +1429,8 @@ function onOverlayClick(e){
     navigateToProgram(p);
   } else if (a === "domchip"){
     submit(btn.dataset.domain, "domain_chip");
-  } else if (a === "explore"){
-    logEvent("explore_domain_clicked", { domain:btn.dataset.domain, query:S.ctx.query });
-    showToast(`Navigating to domain page: <b>${esc(btn.dataset.domain)}</b>`);
-    S.dirty = false;
-    closeOverlay();
-  } else if (a === "advisor"){
-    logEvent("advisor_cta_clicked", { query:S.query });
-    showToast("Navigating to <b>Talk to a program advisor</b> — scheduling");
-    S.dirty = false;
-    closeOverlay();
+  } else if (a === "unichip"){
+    submit(btn.dataset.uni, "university_chip");
   }
 }
 function onOverlayHover(e){
@@ -1654,14 +1470,7 @@ function onSearchKey(e){
 });
 [el.navInput, el.heroInput].forEach(i => i.addEventListener("focus", () => { if (!S.open) openOverlay(sourceForInput(i)); }));
 document.addEventListener("keydown", e => {
-  const tag = (document.activeElement || {}).tagName;
-  if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA"){
-    e.preventDefault();
-    if (isMobile()) openOverlay(currentSource());
-    else activeInput().focus();
-  } else if (e.key === "Escape" && S.open){
-    closeOverlay();
-  }
+  if (e.key === "Escape" && S.open) closeOverlay();
 });
 
 /* field chrome: wrapper click focuses, clear buttons, go buttons */
@@ -1731,7 +1540,7 @@ function setDot(i){
 }
 $$("[data-carousel]").forEach(b => b.addEventListener("click", () => setDot(dotIdx + (+b.dataset.carousel))));
 $$(".hero-dots i").forEach((d,j) => d.addEventListener("click", () => setDot(j)));
-el.chat.addEventListener("click", () => showToast("The AI advisor stays reachable — the search overlay never covers it (PRD guardrail)"));
+el.chat.addEventListener("click", () => showToast("Opening the <b>AI advisor</b> chat"));
 el.scroller.addEventListener("scroll", () => {
   el.nav.classList.toggle("scrolled", el.scroller.scrollTop > 4);
 });
@@ -1759,77 +1568,6 @@ $("#elogClear").addEventListener("click", e => {
   elog.last.textContent = "cleared";
   elog.list.innerHTML = '<div class="el-empty">// cleared — interact with the search to see events fire.</div>';
 });
-
-/* ---------- demo drawer ---------- */
-$("#drawerMin").addEventListener("click", () => $("#drawer").classList.add("min"));
-$("#drawerPill").addEventListener("click", () => $("#drawer").classList.remove("min"));
-function setSeg(segId, attr, val){
-  $$("#" + segId + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === val ? "true" : "false"));
-}
-function setViewport(v){
-  if (v === S.viewport) return;
-  closeOverlay();
-  S.viewport = v;
-  document.body.classList.toggle("vp-mobile", v === "mobile");
-  document.body.classList.toggle("vp-desktop", v === "desktop");
-  setSeg("segView","view",v);
-  logEvent("search_impression", { placement:S.entry, reason:"viewport_change" });
-}
-function setResultsMode(m){
-  if (m === S.resultsMode) return;
-  S.resultsMode = m;
-  document.body.classList.remove("redirected");
-  setSeg("segResults","results",m);
-}
-$$("#segView button").forEach(b => b.addEventListener("click", () => setViewport(b.dataset.view)));
-$$("#segResults button").forEach(b => b.addEventListener("click", () => setResultsMode(b.dataset.results)));
-$("#wipeHistory").addEventListener("click", () => {
-  recentSearches = []; viewedPrograms = [];
-  saveList("gl_recent_searches", []); saveList("gl_viewed_programs", []);
-  if (S.open && S.view === "trending") render();
-  showToast("Search history cleared — the panel now opens in the first-time-visitor state");
-});
-
-/* simulated char-by-char typing (instant under reduced motion) */
-let simRunning = false;
-async function typeSim(text){
-  if (simRunning) return;
-  simRunning = true;
-  const inp = activeInput();
-  if (!isMobile()) inp.focus();
-  if (RM){
-    inp.value = text;
-    inp.dispatchEvent(new Event("input", { bubbles:true }));
-    simRunning = false;
-    return;
-  }
-  inp.value = "";
-  for (let i = 1; i <= text.length; i++){
-    inp.value = text.slice(0, i);
-    inp.dispatchEvent(new Event("input", { bubbles:true }));
-    await new Promise(r => setTimeout(r, 30 + ((i * 7) % 30)));
-  }
-  simRunning = false;
-}
-async function jump(n){
-  if (simRunning) return;
-  document.body.classList.remove("redirected");
-  closeOverlay();
-  syncInputs("");
-  S.query = "";
-  el.scroller.scrollTop = 0;
-  openOverlay(currentSource());
-  switch (n){
-    case 1: break;
-    case 2: await typeSim("jon hopkins agentic"); break;
-    case 3: await typeSim("underwater basket weaving"); break;
-    case 4: submit("data science", "demo"); break;
-    case 5: submit("quantum knitting", "demo"); break;
-    case 6: await typeSim("olympus"); break;
-    case 7: submit("MIT", "demo"); break;
-  }
-}
-$$("[data-jump]").forEach(b => b.addEventListener("click", () => jump(+b.dataset.jump)));
 
 /* ---------- init ---------- */
 logEvent("search_impression", { placement:S.entry, reason:"page_load" });

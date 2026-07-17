@@ -10,7 +10,7 @@ High-fidelity interactive prototype of a homepage program-search experience for 
 Product UI (search experience) presented inside a faithful marketing shell. Familiarity over novelty; the search must read as native to the existing site.
 
 ## Platform
-web (desktop-first 1440px; mobile 390px simulated in a device frame; real-mobile works via container queries)
+web, fully responsive (desktop ≥1100px · tablet 720–1099px · mobile <720px via container queries; no device-frame simulation)
 
 ## Visual system (fixed — from live-site screenshots)
 - Primary blue `#2B6CF6` (buttons, links, accents); dark navy headings `#1E2432`; body gray `#5B6270`; white bg.
@@ -21,6 +21,14 @@ web (desktop-first 1440px; mobile 390px simulated in a device frame; real-mobile
 ## Non-negotiables (PRD)
 - Zero layout shift under the overlay; search never occludes the AI chat bubble.
 - Typeahead <100ms perceived, 120ms debounce, typo-tolerant (Levenshtein ≤2 + prefix + substring).
-- Typeahead structure (v2 stakeholder feedback): query-scope suggestions first, then "Related Programs" (campus-image thumb + program title + university · duration), then "View all". Results view shows the card grid immediately — filters removed for now (they pushed cards down); if reinstated, they must never silently return zero (auto-relax + notice).
+- Typeahead structure (v2 stakeholder feedback): query-scope suggestions first, then "Related Programs" (campus-image thumb + program title + university · duration), then "View all".
 - Every analytics event keyed on structured properties, never button text.
 - prefers-reduced-motion respected (placeholder rotation, panel transitions).
+
+## Settled decisions (v5, 2026-07-17)
+- **Redirect approach is final** — submits navigate to a dedicated results page (SEO team: results/domain/university landing pages become backlinkable SEO assets; free-text query pages must stay noindexed per Google guidance). Result clicks on that page fire `result_clicked` with `view:"results_page"` — measurement continuity is required in production.
+- **CTAs are Title Case** everywhere ("View Program", "Discover AI Programs", "Talk to an Advisor").
+- **Program cards show no domain chip** — title + university + duration · format only.
+- **No-match page ladder:** message → domain chips → university pills → popular programs → advisor banner.
+- **No keyboard-shortcut chrome** (slash badge, key-hint footer removed); arrow-key/Escape a11y behavior retained.
+- Demo drawer removed; the analytics event stream remains the only demo overlay.
