@@ -101,6 +101,9 @@ body.overlay-open .gl-search.src-active,.gl-search:focus-within{width:440px;bord
 .gl-clear{display:none;flex:none;width:22px;height:22px;border-radius:50%;color:var(--meta);align-items:center;justify-content:center}
 .gl-clear:hover{background:var(--field);color:var(--ink)}
 .gl-search.has-value .gl-clear{display:flex}
+.gl-go{display:none;flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center}
+.gl-go:hover{background:var(--blue-deep)}
+.gl-search.has-value .gl-go{display:flex}
 /* rotating placeholder */
 .ph{position:absolute;left:33px;right:34px;top:50%;transform:translateY(-50%);pointer-events:none;overflow:hidden;z-index:1}
 .ph-text{display:block;font:500 14px/1.3 var(--sans);color:var(--meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .18s ease,transform .18s var(--ease)}
@@ -210,7 +213,6 @@ body.overlay-open #dim{opacity:1;pointer-events:auto}
 .ov-label{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--sans);letter-spacing:.14em;color:var(--meta);text-transform:uppercase}
 .ov-label .tr-ic{color:var(--blue)}
 .ov-sec{padding:16px 22px 0}
-.rec-list{margin:5px -13px 0}
 .keep-list{margin:7px -12px 0}
 .ov-hintline.in-sec{margin:16px 22px 0;padding:14px 0 18px;border-top:1px dashed var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
@@ -338,11 +340,27 @@ body.redirected #page{display:none}
 .rp-crumb button:hover{color:var(--blue);text-decoration:underline}
 .rp-inner h1{margin-top:14px;font:700 34px/1.25 var(--disp);letter-spacing:-.01em}
 .rp-sub{margin-top:8px;color:var(--body);font-size:15px}
-.rp-grid{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.rp-grid{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
 .rp-sec{margin:34px 0 0;font:600 21px/1.3 var(--disp);color:var(--ink)}
 .rp-sec + .rp-grid{margin-top:16px}
 .rp-inner .chips{margin-top:18px;justify-content:flex-start}
 .rp-inner .adv-banner{margin:34px 0 0;padding:20px 24px}
+
+/* results-page course card: photo banner + logo badge (distinct from the compact .pcard rows) */
+.rpc{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fff;text-align:left;transition:box-shadow .16s var(--ease),transform .16s var(--ease),border-color .16s}
+.rpc:hover{box-shadow:var(--sh-md);transform:translateY(-1px);border-color:var(--line-strong)}
+.rpc.kb-active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,246,.12)}
+.rpc-photo{position:relative;height:168px;flex:none;overflow:hidden;background:var(--field)}
+.rpc-photo svg{position:absolute;inset:0;width:100%;height:100%}
+.rpc-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rpc-logo{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:9px;background:#fff;box-shadow:0 4px 14px rgba(16,24,40,.18);font:700 13px/1.2 var(--sans);color:var(--ink)}
+.rpc-logo i{flex:none;width:4px;align-self:stretch;border-radius:2px}
+.rpc-body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.rpc-uni{font:700 11px/1.3 var(--sans);letter-spacing:.08em;color:var(--meta);text-transform:uppercase}
+.rpc-name{font:700 16.5px/1.35 var(--disp);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.rpc-meta{font:500 13px/1.3 var(--sans);color:var(--meta)}
+.rpc-cta{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;font:600 14px/1 var(--sans);color:var(--blue)}
+.rpc:hover .rpc-cta,.rpc.kb-active .rpc-cta{color:var(--blue-deep)}
 
 /* ================================================================
    Event log (bottom edge, terminal-styled, real viewport)
@@ -472,6 +490,9 @@ body.redirected #page{display:none}
           <span class="ph" aria-hidden="true"><span class="ph-text"></span></span>
           <button class="gl-clear" data-clear tabindex="-1" aria-label="Clear search">
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="gl-go" data-go aria-label="Search">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M13 3v5a2 2 0 0 1-2 2H3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 7l-3 3 3 3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
 
@@ -906,14 +927,7 @@ function loadList(key){
   catch(e){ return null; }
 }
 function saveList(key, list){ try { localStorage.setItem(key, JSON.stringify(list)); } catch(e){} }
-let recentSearches = loadList("gl_recent_searches") || [];
 let viewedPrograms = loadList("gl_viewed_programs") || [];
-function pushRecent(q){
-  const nq = q.trim();
-  if (!nq) return;
-  recentSearches = [nq, ...recentSearches.filter(x => x.toLowerCase() !== nq.toLowerCase())].slice(0, 4);
-  saveList("gl_recent_searches", recentSearches);
-}
 function pushViewed(id){
   viewedPrograms = [id, ...viewedPrograms.filter(x => x !== id)].slice(0, 2);
   saveList("gl_viewed_programs", viewedPrograms);
@@ -929,8 +943,6 @@ const IC = {
   warn:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L15 14H1L8 1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.8" r=".9" fill="currentColor"/></svg>',
   bigSearch:'<svg width="26" height="26" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 7h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   sug:'<svg class="s-ic" width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.6"/><path d="M11.2 11.2L15 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  clockLabel:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  clockRow:'<svg class="s-ic" width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   resume:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13.8 8A5.8 5.8 0 1 1 8 2.2c2 0 3.8 1 4.8 2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.2 1.6v3.4H9.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   star:'<svg class="tr-ic" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.5l-3.8 2 .7-4.2-3.1-3 4.3-.6L8 1.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 };
@@ -996,8 +1008,8 @@ const elog = { list: $("#elogScroll"), count: $("#elogCount"), last: $("#elogLas
 const EVENT_COLOR = {
   search_opened:"c-open", search_impression:"c-imp",
   trending_chip_clicked:"c-click", typeahead_result_clicked:"c-click", result_clicked:"c-click",
-  login_shortcut_clicked:"c-click", advisor_cta_clicked:"c-click",
-  search_typed:"c-type", suggestion_clicked:"c-click", recent_search_clicked:"c-click",
+  login_shortcut_clicked:"c-click",
+  search_typed:"c-type", suggestion_clicked:"c-click",
   search_submitted:"c-sub",
   no_result_search:"c-warn", search_abandoned:"c-warn"
 };
@@ -1077,6 +1089,32 @@ function cardHTML(p, action, pos, qTokens){
     <span class="pc-cta">View Program ${IC.arrow}</span>
   </button>`;
 }
+function rpCardHTML(p, pos){
+  const uni = p.university;
+  const c = CAMPUS[uni] || CAMPUS["MIT"];
+  const meta = UNIVERSITIES[uni];
+  return `<button class="rpc" role="option" data-opt data-action="rp" data-id="${p.id}" data-pos="${pos}">
+    <span class="rpc-photo" aria-hidden="true">
+      <svg viewBox="0 0 56 44" preserveAspectRatio="xMidYMid slice">
+        <rect width="56" height="44" fill="${c.sky}"/>
+        <circle cx="46" cy="9" r="4.5" fill="#FFFFFF" opacity=".85"/>
+        <ellipse cx="12" cy="11" rx="7" ry="2.6" fill="#FFFFFF" opacity=".7"/>
+        <rect y="34" width="56" height="10" fill="${c.ground}"/>
+        ${BUILDINGS[c.type]}
+        <circle cx="8" cy="31" r="4.6" fill="#6E9E6C"/><rect x="7.2" y="33" width="1.6" height="4" fill="#57755B"/>
+        <circle cx="49" cy="32" r="3.8" fill="#7CAB77"/><rect x="48.3" y="33.5" width="1.4" height="3.4" fill="#57755B"/>
+      </svg>
+      <img src="https://images.unsplash.com/photo-${c.photo}?w=560&h=340&fit=crop&auto=format&q=68" alt="" loading="lazy" onerror="this.remove()">
+      <span class="rpc-logo"><i style="background:${meta.color}"></i>${esc(uni)}</span>
+    </span>
+    <span class="rpc-body">
+      <span class="rpc-uni">${esc(meta.sub)}</span>
+      <span class="rpc-name">${esc(p.program)}</span>
+      <span class="rpc-meta">${esc(p.duration)} · ${esc(p.format)}</span>
+      <span class="rpc-cta">View Program ${IC.arrow}</span>
+    </span>
+  </button>`;
+}
 function domainChipsHTML(action){
   return DOMAINS.map((d,i) =>
     `<button class="chip" data-action="${action}" data-domain="${esc(d.name)}" data-pos="${i}">${esc(d.name)}</button>`
@@ -1092,14 +1130,6 @@ function vTrending(){
   const chips = TRENDING.map((c,i) =>
     `<button class="chip" role="option" data-opt data-action="trend" data-chip="${esc(c)}" data-pos="${i}">${IC.chipTrend}${esc(c)}</button>`
   ).join("");
-  const recentsHTML = recentSearches.length
-    ? `<div class="ov-sec">
-        <div class="ov-label">${IC.clockLabel} You previously searched</div>
-        <div class="rec-list">${recentSearches.map((q,i) =>
-          `<button class="sug-row" role="option" data-opt data-action="recent" data-q="${esc(q)}" data-pos="${i}">${IC.clockRow}<span>${esc(q)}</span></button>`
-        ).join("")}</div>
-      </div>`
-    : "";
   const viewed = viewedPrograms.map(byId).filter(Boolean);
   const keepHTML = viewed.length
     ? `<div class="ov-sec">
@@ -1107,47 +1137,54 @@ function vTrending(){
         <div class="keep-list">${viewed.map((p,i) => taRowHTML(p, i, [], "keep")).join("")}</div>
       </div>`
     : "";
-  /* first-time visitors (no history yet) get two popular courses after the trending skills */
-  const firstTimeHTML = (!recentSearches.length && !viewed.length)
+  /* first-time visitors (no history yet) get two popular courses after the trending domains */
+  const firstTimeHTML = !viewed.length
     ? `<div class="ov-sec">
         <div class="ov-label">${IC.star} Popular programs</div>
         <div class="keep-list">${popularPrograms(2).map((p,i) => taRowHTML(p, i, [], "pop")).join("")}</div>
       </div>`
     : "";
   return {
-    body:`<div role="listbox" id="optList" aria-label="Recent searches, recently viewed programs and trending skills">
-      ${recentsHTML}${keepHTML}
+    body:`<div role="listbox" id="optList" aria-label="Recently viewed programs and trending domains">
+      ${keepHTML}
       <div class="ov-sec">
-        <div class="ov-label">${IC.trend} Trending in the US</div>
+        <div class="ov-label">${IC.trend} Trending Domains</div>
         <div class="chips">${chips}</div>
       </div>
       ${firstTimeHTML}
       <div class="ov-hintline in-sec">Search programs by skill, university or program name — typos are okay.</div>
     </div>`,
     foot:"",
-    sr:`Search open. ${recentSearches.length} recent searches, ${viewed.length} recently viewed programs and six trending skills shown.`
+    sr:`Search open. ${viewed.length} recently viewed programs and six trending domains shown.`
   };
 }
 function vTypeahead(){
-  const rows = S.taMatches.slice(0, 4);
+  const n = S.taMatches.length;
+  const rows = S.taMatches.slice(0, 2);
+  const remaining = n - rows.length;
   const sugs = S.loginFirst ? [] : suggestFor(S.query, 4);
   const sugHTML = sugs.length
     ? `<div class="sug-list">` + sugs.map((s,i) =>
         `<button class="sug-row" role="option" data-opt data-action="suggest" data-q="${esc(s)}" data-pos="${i}">${IC.sug}<span>${hlSuggest(s, S.query)}</span></button>`
       ).join("") + `</div>`
     : "";
+  const moreHTML = remaining > 0
+    ? `<div class="adv-banner">
+         <div class="ab-txt"><b>${remaining} more result${remaining === 1 ? "" : "s"} for “${esc(S.query)}”</b><span>See every program by university, duration and format on the results page.</span></div>
+         <button class="btn-cta ab-cta" id="seeAll" data-opt data-action="see-all">See All Results ${IC.arrow}</button>
+       </div>`
+    : `<button class="view-all" id="seeAll" data-opt data-action="see-all">See All Results ${IC.arrow}</button>`;
   const relHTML = rows.length
-    ? `<h3 class="sec-head">Related Programs</h3>
+    ? `<h3 class="sec-head">Top Matches</h3>
        <div class="rel-list">` + rows.map((m,i) => taRowHTML(m.p, i, S.qTokens)).join("") + `</div>
-       <button class="view-all" id="seeAll" data-opt data-action="see-all">View all Related Programs ${IC.arrow}</button>`
+       ${moreHTML}`
     : "";
-  const n = S.taMatches.length;
   return {
     body:`<div role="listbox" id="optList" aria-label="Search suggestions and matching programs">
       ${S.loginFirst ? loginRowHTML() : ""}${sugHTML}${relHTML}
     </div>`,
     foot:"",
-    sr:`${sugs.length} suggestions and ${n} related programs for ${S.query}.${S.loginFirst ? " Login shortcut available." : ""}`
+    sr:`${sugs.length} suggestions and ${n} matching programs for ${S.query}.${remaining > 0 ? ` ${remaining} more on the full results page.` : ""}${S.loginFirst ? " Login shortcut available." : ""}`
   };
 }
 function vTypeaheadEmpty(){
@@ -1319,7 +1356,6 @@ function submit(raw, trigger){
     goLogin();
     return;
   }
-  pushRecent(q);
   const uni = detectUniversity(q);
   const dom = uni ? null : detectDomain(q);
   let base;
@@ -1346,6 +1382,12 @@ function goLogin(){
 }
 
 /* ---------- search results page (dedicated URL — the SEO asset) ---------- */
+function exploreBannerHTML(){
+  return `<div class="adv-banner">
+    <div class="ab-txt"><b>Explore more programs</b><span>Browse every domain and university on the Great Learning homepage.</span></div>
+    <button class="btn-cta ab-cta" data-action="rp-home">Explore More Programs ${IC.arrow}</button>
+  </div>`;
+}
 function doRedirect(){
   closeOverlay();
   const { query, domain, university } = S.ctx;
@@ -1353,7 +1395,7 @@ function doRedirect(){
   const crumbHome = `<button data-action="rp-home">Home</button>`;
   let inner;
   if (!items.length){
-    /* no-match page: never a dead end — domains → universities → popular programs → advisor */
+    /* no-match page: never a dead end — domains → universities → popular programs → explore */
     inner = `
       <div class="rp-crumb">${crumbHome} &nbsp;/&nbsp; <b>Search</b></div>
       <h1>We couldn’t find “${esc(query)}”</h1>
@@ -1362,25 +1404,19 @@ function doRedirect(){
       <h2 class="rp-sec">Browse by university</h2>
       <div class="chips">${uniPillsHTML("unichip")}</div>
       <h2 class="rp-sec">Popular programs</h2>
-      <div class="rp-grid">${popularPrograms(4).map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
-      <div class="adv-banner">
-        <div class="ab-txt"><b>Not sure where to start?</b><span>Talk to a program advisor — free 15-minute call, we reply within one business day.</span></div>
-        <button class="btn-cta ab-cta" data-action="rp-advisor">Talk to an Advisor ${IC.arrow}</button>
-      </div>`;
+      <div class="rp-grid">${popularPrograms(4).map((p,i) => rpCardHTML(p, i)).join("")}</div>
+      ${exploreBannerHTML()}`;
   } else {
     const title = university ? `${university} Programs` : domain ? `${domain} Programs` : `Results for “${query}”`;
     inner = `
       <div class="rp-crumb">${crumbHome} &nbsp;/&nbsp; <b>${esc(title)}</b></div>
       <h1>${esc(title)}</h1>
       <p class="rp-sub">${items.length} program${items.length === 1 ? "" : "s"}</p>
-      <div class="rp-grid">${items.map((p,i) => cardHTML(p, "rp", i, [])).join("")}</div>
-      <div class="adv-banner">
-        <div class="ab-txt"><b>Explore more programs</b><span>Browse every domain and university on the Great Learning homepage.</span></div>
-        <button class="btn-cta ab-cta" data-action="rp-home">Explore More Programs ${IC.arrow}</button>
-      </div>`;
+      <div class="rp-grid">${items.map((p,i) => rpCardHTML(p, i)).join("")}</div>
+      ${exploreBannerHTML()}`;
   }
   el.redirect.innerHTML = `<div class="rp-inner">${inner}</div>`;
-  syncInputs("");
+  syncInputs(query);
   document.body.classList.add("redirected");
   el.scroller.scrollTop = 0;
 }
@@ -1405,12 +1441,10 @@ function onOverlayClick(e){
     const p = byId(btn.dataset.id);
     logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:"results_page", query:S.ctx.query });
     navigateToProgram(p);
-  } else if (a === "rp-advisor"){
-    logEvent("advisor_cta_clicked", { query:S.ctx.query });
-    showToast("Navigating to <b>Talk to a program advisor</b> — scheduling");
   } else if (a === "rp-home"){
     document.body.classList.remove("redirected");
     el.scroller.scrollTop = 0;
+    syncInputs("");
     showToast("Navigating to <b>Great Learning homepage</b> — all programs");
   } else if (a === "login"){
     logEvent("login_shortcut_clicked", { query:S.query, via:"typeahead" });
@@ -1420,9 +1454,6 @@ function onOverlayClick(e){
   } else if (a === "suggest"){
     logEvent("suggestion_clicked", { suggestion:btn.dataset.q, position:+btn.dataset.pos, query:S.query });
     submit(btn.dataset.q, "suggestion");
-  } else if (a === "recent"){
-    logEvent("recent_search_clicked", { query:btn.dataset.q, position:+btn.dataset.pos });
-    submit(btn.dataset.q, "recent");
   } else if (a === "keep"){
     const p = byId(btn.dataset.id);
     logEvent("result_clicked", { program_id:p.id, university:p.university, position:+btn.dataset.pos, view:"keep_exploring", query:"" });
